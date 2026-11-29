@@ -1,4 +1,6 @@
-# MC Prompter
+# MyPrompter
+
+![MyPrompter](og.png)
 
 Teleprompter web app untuk juruacara (MC) majlis.
 
