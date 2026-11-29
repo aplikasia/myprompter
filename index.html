@@ -152,6 +152,28 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 .sl.on{border-color:var(--gold)}
 .toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 18px);transform:translate(-50%,-20px);background:rgba(20,28,60,.92);backdrop-filter:blur(12px);border:1px solid var(--ln2);color:#fff;padding:10px 18px;border-radius:14px;font-size:14px;font-weight:600;z-index:60;opacity:0;transition:all .25s;pointer-events:none;white-space:nowrap}
 .toast.on{opacity:1;transform:translate(-50%,0)}
+.opts{display:grid;gap:10px;margin-top:14px}
+.opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:16px;border-radius:18px;background:var(--s2);border:1px solid var(--ln);transition:border-color .15s,transform .1s}
+.opt:hover{border-color:var(--gold)}.opt:active{transform:scale(.98)}
+.opt .ot{width:50px;height:50px;border-radius:15px;display:grid;place-items:center;flex:none;background:rgba(246,200,95,.12);color:var(--gold);border:1px solid rgba(246,200,95,.28)}
+.opt.ai .ot{background:linear-gradient(145deg,var(--gold),var(--gold2));color:#271a00;border:0}
+.opt b{display:block;font-size:16px;margin-bottom:2px}.opt small{color:var(--mut);font-size:13px;line-height:1.45;display:block}
+.opt .tag{font-size:10.5px;font-weight:800;letter-spacing:.06em;color:#271a00;background:var(--gold);padding:2px 7px;border-radius:5px;margin-left:6px;vertical-align:2px}
+.fl{display:block;font-size:12.5px;font-weight:600;color:var(--mut);margin:14px 0 6px}
+.sel{width:100%;height:50px;border-radius:14px;border:1px solid var(--ln2);background:var(--s1);padding:0 14px;font-size:16px}
+.sheet textarea.sm{min-height:84px;font-size:15px;font-family:var(--ui)}
+.segx{display:flex;background:rgba(0,0,0,.25);border-radius:12px;padding:3px}
+.segx button{flex:1;height:40px;border-radius:10px;font-size:13.5px;font-weight:600;color:var(--mut)}
+.segx button.on{background:var(--s3);color:var(--ink);box-shadow:0 2px 8px rgba(0,0,0,.3)}
+.aiout{margin-top:16px;padding:16px;border-radius:16px;background:var(--s1);border:1px solid var(--ln2);white-space:pre-wrap;font-family:Arial,sans-serif;font-size:15px;line-height:1.65;max-height:42vh;overflow:auto;display:none}
+.aiout.on{display:block}
+.aiout .h{color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:.04em}.aiout .n{color:#f6d892;font-style:italic}
+.row2{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}.row2 .btn{flex:1 1 150px}
+.fb{margin-top:14px;padding:14px 16px;border-radius:16px;background:rgba(53,102,230,.12);border:1px solid rgba(53,102,230,.35);font-size:13.5px;color:#cdd8ff;display:none}
+.fb.on{display:block}
+.busy{display:inline-block;width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(39,26,0,.25);border-top-color:#271a00;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.err{color:#ff9b9b;font-size:13px;margin-top:6px;min-height:1em}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
@@ -239,6 +261,48 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
   <div class="shh"><h2>Lompat ke segmen</h2><button class="ib" data-close aria-label="Tutup" data-i="x"></button></div>
   <div id="segL" style="margin-top:12px"></div>
 </div>
+<div class="sheet" id="shNew" role="dialog" aria-label="Cipta skrip baharu">
+  <div class="grab"></div>
+  <div class="shh"><h2>Cipta skrip baharu</h2><button class="ib" data-close aria-label="Tutup" data-i="x"></button></div>
+  <div class="opts">
+    <button class="opt ai" id="oAI"><span class="ot" data-i="spark"></span><span><b>Jana dengan AI<span class="tag">BARU</span></b><small>Isi butiran majlis, AI tuliskan skrip lengkap dengan segmen dan nota pentas.</small></span></button>
+    <button class="opt" id="oUp"><span class="ot" data-i="upload"></span><span><b>Muat naik fail</b><small>Word (.docx), PDF atau teks (.txt). Tajuk dalam fail dijadikan segmen.</small></span></button>
+    <button class="opt" id="oType"><span class="ot" data-i="kbd"></span><span><b>Taip sendiri</b><small>Mula dengan halaman kosong dan tulis skrip anda.</small></span></button>
+  </div>
+  <input type="file" id="fileIn" accept=".txt,.md,.docx,.pdf,text/plain,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden>
+  <p class="err" id="upErr"></p>
+</div>
+<div class="sheet" id="shAI" role="dialog" aria-label="Jana skrip dengan AI">
+  <div class="grab"></div>
+  <div class="shh"><h2>Jana skrip dengan AI</h2><button class="ib" data-close aria-label="Tutup" data-i="x"></button></div>
+  <label class="fl" for="aiType">Jenis majlis</label>
+  <select class="sel" id="aiType"><option>Majlis perkahwinan</option><option>Majlis rasmi / perasmian</option><option>Annual dinner syarikat</option><option>Hari sukan sekolah</option><option>Hari anugerah / konvokesyen</option><option>Majlis hari jadi</option><option>Majlis aqiqah / kesyukuran</option><option>Majlis persaraan</option><option>Lain-lain</option></select>
+  <label class="fl" for="aiName">Nama majlis, pengantin atau penganjur</label>
+  <input class="inp" id="aiName" placeholder="Aiman & Sofea">
+  <label class="fl" for="aiWhen">Tarikh, masa dan tempat</label>
+  <input class="inp" id="aiWhen" placeholder="Sabtu 12 Disember, 12 tengah hari, Dewan Seri Melati">
+  <label class="fl" for="aiVip">Tetamu kehormat (satu baris seorang)</label>
+  <textarea class="inp sm" id="aiVip" placeholder="Yang Berbahagia Dato' Haji Rahman&#10;Tuan Haji Salleh, bapa pengantin lelaki"></textarea>
+  <label class="fl" for="aiFlow">Atur cara (pilihan)</label>
+  <textarea class="inp sm" id="aiFlow" placeholder="Ketibaan tetamu&#10;Ketibaan pengantin&#10;Bacaan doa&#10;Ucapan wakil keluarga&#10;Jamuan&#10;Potong kek"></textarea>
+  <label class="fl">Gaya bahasa</label>
+  <div class="segx" data-a="tone"><button data-v="Formal dan penuh adab">Formal</button><button data-v="Mesra dan sopan" class="on">Mesra</button><button data-v="Ceria dan bertenaga">Ceria</button></div>
+  <label class="fl">Panjang skrip</label>
+  <div class="segx" data-a="len"><button data-v="ringkas, kira-kira 3 minit bacaan">Ringkas</button><button data-v="sederhana, kira-kira 8 minit bacaan" class="on">Sederhana</button><button data-v="penuh, kira-kira 15 minit bacaan">Penuh</button></div>
+  <label class="fl">Bahasa</label>
+  <div class="segx" data-a="lang"><button data-v="Bahasa Melayu sepenuhnya" class="on">Bahasa Melayu</button><button data-v="Bahasa Melayu dengan sedikit Bahasa Inggeris">BM + English</button></div>
+  <div class="rng" style="margin-top:14px"><div class="rr"><span class="l" style="width:auto">Selitkan pantun</span><button class="sw on" id="aiPantun" aria-label="Selitkan pantun"></button></div></div>
+  <label class="fl" for="aiNote">Arahan tambahan (pilihan)</label>
+  <input class="inp" id="aiNote" placeholder="Ada cabutan bertuah selepas jamuan">
+  <p class="err" id="aiErr"></p>
+  <button class="btn g" id="aiGo" style="width:100%;margin-top:4px"><span data-i="spark"></span><span id="aiGoT">Jana skrip</span></button>
+  <div class="aiout" id="aiOut" aria-live="polite"></div>
+  <div class="row2" id="aiAct" style="display:none"><button class="btn o" id="aiRe"><span data-i="refresh"></span>Jana semula</button><button class="btn p" id="aiUse"><span data-i="check"></span>Guna skrip ini</button></div>
+  <div class="fb" id="aiFb"><b>AI tidak tersedia di sini.</b> Tekan butang di bawah untuk salin arahan, tampal di Claude, ChatGPT atau Gemini, kemudian salin skrip yang dijana dan tampal dalam editor.
+    <div class="row2"><button class="btn o" id="aiCopy"><span data-i="copy"></span>Salin arahan AI</button><button class="btn p" id="aiPaste"><span data-i="kbd"></span>Buka editor</button></div>
+    <textarea class="inp sm" id="aiPrompt" style="display:none;margin-top:10px" readonly></textarea>
+  </div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -256,6 +320,11 @@ list:'M9 6h11M9 12h11M9 18h11M5 6v.01M5 12v.01M5 18v.01',clock:'M12 7v5l3 3M3 12
 file:'M14 3v4a1 1 0 0 0 1 1h4M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2zM9 13h6M9 17h6',
 check:'M5 12l5 5L20 7',hash:'M5 9h14M5 15h14M11 4L7 20M17 4l-4 16',note:'M8 4H6v16h2M16 4h2v16h-2',
 layers:'M12 4L3 9l9 5l9-5zM3 14l9 5l9-5',
+upload:'M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2M7 9l5-5l5 5M12 4v12',
+spark:'M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2-2a2 2 0 0 1-2-2a2 2 0 0 1-2 2zm0-12a2 2 0 0 1 2 2a2 2 0 0 1 2-2a2 2 0 0 1-2-2a2 2 0 0 1-2 2zM9 18a6 6 0 0 1 6-6a6 6 0 0 1-6-6a6 6 0 0 1-6 6a6 6 0 0 1 6 6z',
+kbd:'M2 8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zM6 10v.01M10 10v.01M14 10v.01M18 10v.01M6 14v.01M18 14v.01M10 14h4',
+copy:'M8 10a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2zM16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2',
+refresh:'M20 11A8.1 8.1 0 0 0 4.5 9M4 5v4h4M4 13a8.1 8.1 0 0 0 15.5 2M20 19v-4h-4',
 play:'M7 4.8v14.4a1 1 0 0 0 1.5.86l12-7.2a1 1 0 0 0 0-1.72l-12-7.2A1 1 0 0 0 7 4.8z',pause:'M6 5h4v14H6zM14 5h4v14h-4z',
 prev:'M20 5v14L9 12zM5 5v14',next:'M4 5v14l11-7zM19 5v14'};
 const FILL={play:1,pause:1};
@@ -322,7 +391,7 @@ function saveEdit(){
 function ins(pre,post,ph){const a=$('edS'),s=a.selectionStart,e=a.selectionEnd,v=a.value,sel=v.slice(s,e)||ph;const nl=pre.startsWith('#')&&s>0&&v[s-1]!=='\n'?'\n':'';const t=nl+pre+sel+post;a.value=v.slice(0,s)+t+v.slice(e);a.focus();a.selectionStart=s+nl+pre.length;a.selectionEnd=a.selectionStart+sel.length;wc()}
 $('insH').onclick=()=>ins('# ','\n','Tajuk segmen');$('insN').onclick=()=>ins('[',']','Nota pentas');
 $('edS').oninput=wc;
-$('newB').onclick=()=>openEdit(null);
+$('newB').onclick=()=>{$('upErr').textContent='';openSheet('shNew')};
 $('edBack').onclick=()=>{renderList();show('vList')};
 $('edSave').onclick=()=>{if(saveEdit())toast('Skrip disimpan')};
 $('edRead').onclick=()=>{const s=saveEdit();if(s)openRead(s)};
@@ -427,6 +496,98 @@ $('sLh').oninput=e=>{S.lh=+e.target.value;applyStyle()};
 $('sMg').oninput=e=>{S.mg=+e.target.value;applyStyle()};
 document.querySelectorAll('.segc').forEach(g=>g.onclick=e=>{const c=e.target.closest('button');if(c){S[g.dataset.k]=c.dataset.v;applyStyle()}});
 document.querySelectorAll('.sw').forEach(b=>b.onclick=()=>{S[b.dataset.k]=S[b.dataset.k]==='1'?'0':'1';applyStyle()});
+
+/* ---------- cipta skrip: taip, muat naik, AI ---------- */
+function openDraft(title,body){closeSheets();openEdit(null);$('edT').value=title||'';$('edS').value=body||'';wc()}
+$('oType').onclick=()=>openDraft('','');
+$('oAI').onclick=()=>{closeSheets();setTimeout(()=>{openSheet('shAI');aiAvail()},120)};
+$('oUp').onclick=()=>{$('upErr').textContent='';$('fileIn').value='';$('fileIn').click()};
+const loaded={};
+function loadJS(src){return loaded[src]||(loaded[src]=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=()=>{delete loaded[src];no(new Error('load'))};document.head.appendChild(sc)}))}
+function tidy(t){return t.replace(/\r/g,'').replace(/^\s*#{1,6}\s+/gm,'# ').replace(/\n{3,}/g,'\n\n').trim()}
+async function readDocx(f){
+  await loadJS('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');
+  const zip=await JSZip.loadAsync(await f.arrayBuffer());const x=await zip.file('word/document.xml').async('string');
+  const doc=new DOMParser().parseFromString(x,'application/xml');const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+  const out=[];for(const p of doc.getElementsByTagNameNS(W,'p')){
+    let t='';for(const n of p.getElementsByTagNameNS(W,'*')){if(n.localName==='t')t+=n.textContent;else if(n.localName==='tab')t+=' ';else if(n.localName==='br')t+='\n'}
+    t=t.trim();if(!t)continue;const st=p.getElementsByTagNameNS(W,'pStyle')[0];const sv=st?(st.getAttributeNS(W,'val')||st.getAttribute('w:val')||''):'';
+    out.push(/heading|tajuk|title/i.test(sv)?'# '+t:t)}
+  return out.join('\n');
+}
+async function readPdf(f){
+  await loadJS('https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js');
+  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;const paras=[];
+  for(let i=1;i<=pdf.numPages;i++){const c=await (await pdf.getPage(i)).getTextContent();let lines=[],ly=null,lh=12,cur='';
+    for(const it of c.items){const y=it.transform[5],h=Math.abs(it.transform[3])||lh;if(ly!==null&&Math.abs(y-ly)>h*.5){lines.push({t:cur.trim(),y:ly,h:lh});cur=''}cur+=it.str+(it.hasEOL?'':'');ly=y;lh=h}
+    if(cur.trim())lines.push({t:cur.trim(),y:ly,h:lh});
+    let para='';lines.forEach((l,j)=>{if(!l.t)return;const prev=lines[j-1];const gap=prev?prev.y-l.y:0;
+      if(para&&(gap>l.h*1.7||/[.!?:]$/.test(para)&&gap>l.h*1.2)){paras.push(para);para=''}para+=(para?' ':'')+l.t});
+    if(para)paras.push(para)}
+  return paras.join('\n');
+}
+$('fileIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;const name=f.name.replace(/\.[^.]+$/,'');const ext=(f.name.split('.').pop()||'').toLowerCase();
+  $('upErr').textContent='Membaca fail…';
+  try{let t;
+    if(ext==='docx')t=await readDocx(f);else if(ext==='pdf')t=await readPdf(f);
+    else if(ext==='txt'||ext==='md'||f.type.startsWith('text'))t=await f.text();
+    else throw new Error('type');
+    t=tidy(t);if(!t){$('upErr').textContent='Fail ini tiada teks yang boleh dibaca. PDF yang diimbas sebagai gambar tidak disokong.';return}
+    $('upErr').textContent='';openDraft(name,t);toast('Fail dimuat naik. Semak dan simpan skrip.');
+  }catch(err){$('upErr').textContent=err.message==='type'?'Jenis fail tidak disokong. Gunakan .docx, .pdf atau .txt.':err.message==='load'?'Perlu sambungan internet untuk membaca fail Word atau PDF.':'Fail tidak dapat dibaca. Cuba simpan semula sebagai .docx atau .txt.'}
+};
+/* AI */
+let sampleFn=null,aiCtl=null,aiText='',aiBusy=false;
+(async()=>{try{if(window.claude&&typeof claude.use==='function'){sampleFn=await claude.use('sample')}}catch(e){sampleFn=null}aiAvail()})();
+function aiAvail(){$('aiFb').classList.toggle('on',!sampleFn);$('aiGo').style.display=sampleFn?'':'none'}
+document.querySelectorAll('.segx').forEach(g=>g.onclick=e=>{const b=e.target.closest('button');if(!b)return;g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
+$('aiPantun').onclick=()=>$('aiPantun').classList.toggle('on');
+const segv=k=>{const b=document.querySelector(`.segx[data-a="${k}"] button.on`);return b?b.dataset.v:''};
+function aiPrompt(){
+  const v=id=>$(id).value.trim();
+  return `Anda ialah juruacara (MC) profesional di Malaysia. Tulis skrip MC lengkap yang sedia dibaca untuk majlis berikut.
+
+Jenis majlis: ${v('aiType')}
+Nama majlis / pengantin / penganjur: ${v('aiName')||'(tidak dinyatakan)'}
+Tarikh, masa dan tempat: ${v('aiWhen')||'(tidak dinyatakan)'}
+Tetamu kehormat (ikut susunan protokol): ${v('aiVip')?'\n'+v('aiVip'):'(tiada)'}
+Atur cara: ${v('aiFlow')?'\n'+v('aiFlow'):'(susun atur cara yang lazim untuk majlis ini)'}
+Gaya bahasa: ${segv('tone')}
+Bahasa: ${segv('lang')}
+Panjang: ${segv('len')}
+Pantun: ${$('aiPantun').classList.contains('on')?'selitkan 1 hingga 3 pantun yang sesuai, terutama di pembukaan dan penutup':'jangan guna pantun'}
+${v('aiNote')?'Arahan tambahan: '+v('aiNote'):''}
+
+FORMAT WAJIB (ikut dengan tepat, kerana skrip dipaparkan dalam app teleprompter):
+- Setiap segmen bermula dengan baris "# Nama segmen", contohnya "# Pembukaan".
+- Arahan pentas yang tidak dibaca, letak dalam kurungan siku pada baris sendiri, contohnya "[Tunggu tetamu duduk]" atau "[Isyarat kepada DJ: lagu masuk]".
+- Setiap ayat atau rangkap yang dibaca MC berada pada baris sendiri, pendek dan mudah dibaca kuat.
+- Pantun ditulis empat baris, satu baris setiap kerat.
+- Mulakan dengan salam dan sapaan protokol, akhiri dengan penutup dan ucapan terima kasih.
+- Jangan tulis tajuk dokumen, penjelasan, markdown lain, huruf tebal atau senarai bertitik. Hanya skrip.`;
+}
+function aiShow(t){const o=$('aiOut');o.classList.add('on');o.innerHTML=t.split('\n').map(l=>{const x=l.trim();return x.startsWith('#')?`<span class="h">${esc(x.replace(/^#+\s*/,''))}</span>`:/^\[.*\]$/.test(x)?`<span class="n">${esc(x)}</span>`:esc(l)}).join('\n');o.scrollTop=o.scrollHeight}
+function aiClean(t){return tidy(t.replace(/^```[a-z]*\n?|```$/gim,'').replace(/\*\*/g,'').replace(/^\s*[-*•]\s+/gm,''))}
+async function aiGen(){
+  if(aiBusy){aiCtl&&aiCtl.abort();return}
+  if(!sampleFn){aiAvail();return}
+  $('aiErr').textContent='';aiBusy=true;aiCtl=new AbortController();$('aiGoT').textContent='Henti';$('aiAct').style.display='none';
+  $('aiGo').querySelector('svg')?.replaceWith(Object.assign(document.createElement('span'),{className:'busy'}));
+  aiShow('AI sedang menulis skrip…');
+  try{const r=await sampleFn(aiPrompt(),{signal:aiCtl.signal,modelTier:'default',cache:false,onText:({text})=>{if(text)aiShow(text)}});
+    aiText=aiClean(r.text||'');if(!aiText)throw{code:'empty'};aiShow(aiText);$('aiAct').style.display='flex';
+  }catch(e){
+    if(e&&e.name==='AbortError'||aiCtl.signal.aborted){$('aiErr').textContent='Dihentikan.';if(e&&e.text){aiText=aiClean(e.text);if(aiText)$('aiAct').style.display='flex'}}
+    else if(e&&e.code==='not_granted'){sampleFn=null;aiAvail();$('aiOut').classList.remove('on')}
+    else if(e&&e.code==='rate_limited'){$('aiErr').textContent='Terlalu banyak permintaan. Tunggu sebentar dan cuba lagi.'}
+    else{$('aiErr').textContent='Skrip tidak dapat dijana. Cuba lagi.';if(e&&e.text){aiText=aiClean(e.text);if(aiText)$('aiAct').style.display='flex'}}
+  }finally{aiBusy=false;$('aiGoT').textContent='Jana skrip';const b=$('aiGo').querySelector('.busy');if(b)b.outerHTML=ic('spark')}
+}
+$('aiGo').onclick=aiGen;$('aiRe').onclick=aiGen;
+$('aiUse').onclick=()=>{const nm=$('aiName').value.trim();openDraft(($('aiType').value+(nm?' '+nm:'')).trim(),aiText);toast('Semak skrip dan tekan Simpan')};
+$('aiCopy').onclick=async()=>{const p=aiPrompt();try{await navigator.clipboard.writeText(p);toast('Arahan disalin')}catch(e){const t=$('aiPrompt');t.style.display='block';t.value=p;t.focus();t.select();toast('Salin teks di bawah')}};
+$('aiPaste').onclick=()=>{const nm=$('aiName').value.trim();openDraft(($('aiType').value+(nm?' '+nm:'')).trim(),'');toast('Tampal skrip dari AI di sini')};
 
 renderList();applyStyle();
 if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
