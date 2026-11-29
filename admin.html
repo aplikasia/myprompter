@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#020d26">
+<meta name="robots" content="noindex">
+<title>Admin MyPrompter</title>
+<link rel="icon" type="image/png" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tenang, tepat, seperti panel kawalan
+   IDEA: meja kawalan pentas: suis harga dan buku log bayaran
+   PICTURE: kad harga dengan pratonton apa yang pengguna nampak
+   COLOUR and TYPE: tengah malam + emas, sama dengan app; Plus Jakarta Sans
+   LAYOUT: log masuk > ringkasan > harga > beri premium > log bayaran */
+:root{color-scheme:dark;--bg:#020d26;--s1:#0b1734;--s2:#111f44;--s3:#182a58;--ln:rgba(255,255,255,.08);--ln2:rgba(255,255,255,.15);--ink:#f3f5ff;--mut:#93a0c6;--gold:#f6c85f;--gold2:#e2a52b;--pri:#3566e6;--ok:#4ade80;--bad:#ff8f8f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(900px 500px at 90% -10%,rgba(53,102,230,.2),transparent 60%),var(--bg);background-attachment:fixed;color:var(--ink);font:15.5px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
+.wrap{max-width:980px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) max(4vw,16px) 60px}
+header{display:flex;align-items:center;gap:12px;margin-bottom:22px}
+header img{width:46px;height:46px;border-radius:12px}
+header .t{flex:1}header b{display:block;font-size:19px;font-weight:800}header span{font-size:13px;color:var(--mut)}
+h1{font-size:clamp(26px,5vw,34px);margin:0 0 4px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
+h2{font-size:17px;margin:0 0 12px;font-weight:800}
+.card{background:linear-gradient(180deg,var(--s1),rgba(11,23,52,.75));border:1px solid var(--ln);border-radius:20px;padding:20px;margin-top:16px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.stat{background:var(--s1);border:1px solid var(--ln);border-radius:18px;padding:16px}
+.stat small{color:var(--mut);font-size:12.5px;font-weight:600}.stat b{display:block;font-size:clamp(22px,4vw,30px);font-weight:800;margin-top:4px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.stat b.g{color:var(--gold)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+label{display:block;font-size:12.5px;font-weight:600;color:var(--mut);margin:0 0 6px}
+.f{margin-top:14px}
+.inp{width:100%;height:50px;border-radius:14px;border:1px solid var(--ln2);background:var(--bg);padding:0 14px;font-size:16px}
+.inp:focus{outline:none;border-color:var(--pri);box-shadow:0 0 0 4px rgba(53,102,230,.2)}
+.pre{position:relative}.pre span{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--mut);font-weight:700}.pre .inp{padding-left:46px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 0;border-top:1px solid var(--ln)}
+.row:first-of-type{border-top:0}.row div b{display:block;font-size:15px}.row div small{color:var(--mut);font-size:13px}
+.sw{width:52px;height:30px;border-radius:15px;background:rgba(255,255,255,.14);position:relative;flex:none;transition:background .2s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s}
+.sw.on{background:linear-gradient(145deg,var(--gold),var(--gold2))}.sw.on::after{transform:translateX(22px)}
+.btn{height:50px;padding:0 22px;border-radius:14px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn.g{background:linear-gradient(145deg,var(--gold),var(--gold2));color:#271a00}
+.btn.o{background:var(--s2);border:1px solid var(--ln2)}
+.btn:disabled{opacity:.6}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.msg{font-size:13.5px;margin-top:10px;min-height:1.2em}.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+.preview{margin-top:16px;padding:14px;border-radius:16px;background:var(--bg);border:1px dashed var(--ln2)}
+.preview small{color:var(--mut);font-size:12px;font-weight:600}
+.pv{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--ln)}.pv:last-child{border:0}
+.pv b{color:var(--gold);font-size:18px;white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{text-align:left;color:var(--mut);font-weight:600;font-size:12.5px;padding:8px 10px;border-bottom:1px solid var(--ln2)}
+td{padding:11px 10px;border-bottom:1px solid var(--ln);vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.tag{display:inline-block;font-size:11.5px;font-weight:800;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.tag.paid{background:rgba(74,222,128,.15);color:var(--ok)}.tag.pending{background:rgba(246,200,95,.15);color:var(--gold)}.tag.failed,.tag.error{background:rgba(255,143,143,.15);color:var(--bad)}.tag.manual{background:rgba(53,102,230,.2);color:#a9c0ff}
+.empty{color:var(--mut);text-align:center;padding:24px}
+.login{max-width:420px;margin:8vh auto 0}
+.hide{display:none!important}
+.note{font-size:13px;color:var(--mut);margin-top:8px}
+@media(max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grid .stat:last-child{grid-column:1/-1}.two{grid-template-columns:1fr}
+  .stack thead{display:none}.stack tr{display:grid;padding:10px 0;border-bottom:1px solid var(--ln)}.stack td{display:flow-root;border:0;padding:3px 0;padding-left:7.5em;text-align:left}
+  .stack td::before{content:attr(data-l);float:left;width:7em;margin-left:-7.5em;color:var(--mut);font-size:12.5px}}
+</style>
+<script src="config.js"></script>
+</head>
+<body>
+<div class="wrap">
+  <header><img src="icon-192.png" alt=""><div class="t"><b>MyPrompter Admin</b><span id="who">Panel kawalan langganan</span></div><button class="btn o hide" id="out">Log keluar</button></header>
+
+  <section id="vLogin" class="login card">
+    <h1>Log masuk admin</h1>
+    <p class="note">Hanya akaun yang didaftarkan sebagai admin boleh masuk.</p>
+    <div class="f"><label for="em">E-mel</label><input class="inp" id="em" type="email" autocomplete="email"></div>
+    <div class="f"><label for="pw">Kata laluan</label><input class="inp" id="pw" type="password" autocomplete="current-password"></div>
+    <p class="msg bad" id="lErr"></p>
+    <button class="btn g" id="go" style="width:100%">Log masuk</button>
+  </section>
+
+  <section id="vDash" class="hide">
+    <h1>Langganan Premium</h1>
+    <div class="grid">
+      <div class="stat"><small>Pelanggan aktif</small><b id="stAct">–</b></div>
+      <div class="stat"><small>Kutipan 30 hari</small><b class="g" id="stRev">–</b></div>
+      <div class="stat"><small>Jumlah pengguna</small><b id="stUsr">–</b></div>
+    </div>
+
+    <div class="card">
+      <h2>Caj langganan</h2>
+      <div class="row"><div><b>Wajibkan Premium</b><small>Jika ditutup, semua pengguna boleh sunting di skrin bacaan secara percuma.</small></div><button class="sw" id="pEn" aria-label="Wajibkan Premium"></button></div>
+      <div class="two">
+        <div class="f"><label for="pM">Harga bulanan</label><div class="pre"><span>RM</span><input class="inp" id="pM" type="number" min="1" step="0.10" inputmode="decimal"></div></div>
+        <div class="f"><label for="pMd">Tempoh bulanan (hari)</label><input class="inp" id="pMd" type="number" min="1" step="1" inputmode="numeric"></div>
+      </div>
+      <div class="row" style="margin-top:14px"><div><b>Tawarkan pelan tahunan</b><small>Pengguna boleh pilih bayar setahun sekali.</small></div><button class="sw" id="pYe" aria-label="Tawarkan pelan tahunan"></button></div>
+      <div class="two" id="yBox">
+        <div class="f"><label for="pY">Harga tahunan</label><div class="pre"><span>RM</span><input class="inp" id="pY" type="number" min="1" step="0.10" inputmode="decimal"></div></div>
+        <div class="f"><label for="pYd">Tempoh tahunan (hari)</label><input class="inp" id="pYd" type="number" min="1" step="1" inputmode="numeric"></div>
+      </div>
+      <div class="preview"><small>Apa yang pengguna nampak</small><div id="pv"></div></div>
+      <p class="msg" id="pMsg"></p>
+      <button class="btn g" id="pSave">Simpan caj</button>
+      <p class="note">Harga baharu digunakan untuk bil seterusnya. Pelanggan sedia ada tidak terjejas.</p>
+    </div>
+
+    <div class="card">
+      <h2>Beri Premium secara manual</h2>
+      <p class="note" style="margin-top:-6px">Untuk bayaran tunai, pemindahan bank atau hadiah. Pengguna mesti sudah mendaftar.</p>
+      <div class="two">
+        <div class="f"><label for="gE">E-mel pengguna</label><input class="inp" id="gE" type="email"></div>
+        <div class="f"><label for="gD">Tambah hari</label><input class="inp" id="gD" type="number" min="1" step="1" value="30" inputmode="numeric"></div>
+      </div>
+      <p class="msg" id="gMsg"></p>
+      <button class="btn o" id="gGo">Beri Premium</button>
+    </div>
+
+    <div class="card">
+      <h2>Bayaran terkini</h2>
+      <div style="overflow-x:auto"><table class="stack"><thead><tr><th>Tarikh</th><th>Pengguna</th><th>Pelan</th><th class="n">Amaun</th><th>Status</th></tr></thead><tbody id="tb"><tr><td colspan="5" class="empty">Memuatkan…</td></tr></tbody></table></div>
+    </div>
+  </section>
+</div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const rm=n=>'RM'+Number(n||0).toFixed(2);
+const CFG=window.MP_CONFIG;
+const DEF={premiumEnabled:true,monthly:9.9,yearly:79,yearlyEnabled:true,monthlyDays:30,yearlyDays:365};
+let FB=null,P={...DEF};
+function msg(id,t,ok){const m=$(id);m.textContent=t;m.className='msg '+(ok?'ok':'bad')}
+function loadJS(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
+const sw=id=>$(id).classList.contains('on');
+['pEn','pYe'].forEach(id=>$(id).onclick=()=>{$(id).classList.toggle('on');preview()});
+['pM','pMd','pY','pYd'].forEach(id=>$(id).oninput=preview);
+function preview(){
+  $('yBox').style.opacity=sw('pYe')?1:.4;
+  const m=+$('pM').value,y=+$('pY').value;let h=`<div class="pv"><span>Bulanan · ${esc($('pMd').value||0)} hari</span><b>${rm(m)}</b></div>`;
+  if(sw('pYe'))h+=`<div class="pv"><span>Tahunan · ${esc($('pYd').value||0)} hari${m>0&&y>0&&y<m*12?` · jimat ${Math.round((1-y/(m*12))*100)}%`:''}</span><b>${rm(y)}</b></div>`;
+  if(!sw('pEn'))h+=`<div class="pv"><span>Premium tidak diwajibkan: sunting percuma untuk semua</span></div>`;
+  $('pv').innerHTML=h;
+}
+function fill(){$('pEn').classList.toggle('on',!!P.premiumEnabled);$('pYe').classList.toggle('on',!!P.yearlyEnabled);$('pM').value=P.monthly;$('pMd').value=P.monthlyDays;$('pY').value=P.yearly;$('pYd').value=P.yearlyDays;preview()}
+
+async function init(){
+  if(!CFG||!CFG.firebase||/ISI_/.test(CFG.firebase.apiKey||'ISI_')){msg('lErr','Firebase belum disambungkan. Isi fail config.js dahulu.');$('go').disabled=true;return}
+  try{for(const m of['app','auth','firestore'])await loadJS(`https://www.gstatic.com/firebasejs/10.12.2/firebase-${m}-compat.js`)}catch(e){msg('lErr','Tiada sambungan internet.');return}
+  firebase.initializeApp(CFG.firebase);FB={auth:firebase.auth(),db:firebase.firestore()};
+  FB.auth.onAuthStateChanged(async u=>{
+    if(!u){$('vLogin').classList.remove('hide');$('vDash').classList.add('hide');$('out').classList.add('hide');$('who').textContent='Panel kawalan langganan';return}
+    const a=await FB.db.doc('admins/'+u.uid).get().catch(()=>null);
+    if(!a||!a.exists){msg('lErr','Akaun ini bukan admin.');await FB.auth.signOut();return}
+    $('vLogin').classList.add('hide');$('vDash').classList.remove('hide');$('out').classList.remove('hide');$('who').textContent=u.email;
+    load();
+  });
+}
+$('go').onclick=async()=>{const e=$('em').value.trim(),p=$('pw').value;if(!e||!p){msg('lErr','Masukkan e-mel dan kata laluan.');return}
+  $('go').disabled=true;msg('lErr','');try{await FB.auth.signInWithEmailAndPassword(e,p)}catch(x){msg('lErr','E-mel atau kata laluan salah.')}finally{$('go').disabled=false}};
+$('pw').onkeydown=e=>{if(e.key==='Enter')$('go').click()};
+$('out').onclick=()=>FB.auth.signOut();
+
+async function load(){
+  const d=await FB.db.doc('settings/pricing').get();P={...DEF,...(d.exists?d.data():{})};fill();
+  const now=firebase.firestore.Timestamp.now();
+  FB.db.collection('users').where('premiumUntil','>',now).get().then(s=>$('stAct').textContent=s.size).catch(()=>$('stAct').textContent='–');
+  FB.db.collection('users').get().then(s=>$('stUsr').textContent=s.size).catch(()=>{});
+  const ps=await FB.db.collection('payments').orderBy('createdAt','desc').limit(100).get().catch(()=>null);
+  if(!ps){$('tb').innerHTML='<tr><td colspan="5" class="empty">Rekod bayaran tidak dapat dibaca.</td></tr>';return}
+  const since=Date.now()-30*86400000;let rev=0;
+  const rows=ps.docs.map(x=>{const p=x.data();const t=p.createdAt&&p.createdAt.toDate?p.createdAt.toDate():null;
+    if(p.status==='paid'&&t&&t.getTime()>=since)rev+=Number(p.amount)||0;
+    const lbl={paid:'Berjaya',pending:'Menunggu',failed:'Gagal',error:'Ralat',manual:'Manual'}[p.status]||p.status;
+    return `<tr><td data-l="Tarikh">${t?esc(t.toLocaleString('ms-MY',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})):'–'}</td><td data-l="Pengguna">${esc(p.email)}</td><td data-l="Pelan">${p.plan==='yearly'?'Tahunan':p.plan==='manual'?'Manual':'Bulanan'} · ${esc(p.days)} hari</td><td class="n" data-l="Amaun">${rm(p.amount)}</td><td data-l="Status"><span class="tag ${esc(p.status)}">${esc(lbl)}</span></td></tr>`});
+  $('stRev').textContent=rm(rev);
+  $('tb').innerHTML=rows.length?rows.join(''):'<tr><td colspan="5" class="empty">Belum ada bayaran.</td></tr>';
+}
+$('pSave').onclick=async()=>{
+  const m=Math.round(+$('pM').value*100)/100,y=Math.round(+$('pY').value*100)/100,md=Math.round(+$('pMd').value),yd=Math.round(+$('pYd').value);
+  if(!(m>=1))return msg('pMsg','Harga bulanan mesti sekurang-kurangnya RM1.');
+  if(!(md>=1))return msg('pMsg','Tempoh bulanan mesti sekurang-kurangnya 1 hari.');
+  if(sw('pYe')&&!(y>=1))return msg('pMsg','Harga tahunan mesti sekurang-kurangnya RM1.');
+  if(sw('pYe')&&!(yd>=1))return msg('pMsg','Tempoh tahunan mesti sekurang-kurangnya 1 hari.');
+  $('pSave').disabled=true;
+  try{await FB.db.doc('settings/pricing').set({premiumEnabled:sw('pEn'),monthly:m,monthlyDays:md,yearlyEnabled:sw('pYe'),yearly:y||P.yearly,yearlyDays:yd||P.yearlyDays,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:FB.auth.currentUser.email},{merge:true});msg('pMsg','Caj disimpan.',true)}
+  catch(e){msg('pMsg','Tidak dapat simpan: '+e.message)}finally{$('pSave').disabled=false}
+};
+$('gGo').onclick=async()=>{
+  const e=$('gE').value.trim().toLowerCase(),d=Math.round(+$('gD').value);
+  if(!e)return msg('gMsg','Masukkan e-mel pengguna.');if(!(d>=1))return msg('gMsg','Masukkan bilangan hari.');
+  $('gGo').disabled=true;
+  try{let s=await FB.db.collection('users').where('email','==',e).limit(1).get();
+    if(s.empty)s=await FB.db.collection('users').where('email','==',$('gE').value.trim()).limit(1).get();
+    if(s.empty){msg('gMsg','Pengguna dengan e-mel ini belum mendaftar.');return}
+    const doc=s.docs[0],u=doc.data();const prev=u.premiumUntil&&u.premiumUntil.toMillis?u.premiumUntil.toMillis():0;
+    const until=firebase.firestore.Timestamp.fromMillis(Math.max(Date.now(),prev)+d*86400000);
+    await doc.ref.set({premiumUntil:until,plan:'manual',grantedBy:FB.auth.currentUser.email},{merge:true});
+    msg('gMsg',`Premium diberi kepada ${u.name||e} sehingga ${until.toDate().toLocaleDateString('ms-MY',{day:'numeric',month:'long',year:'numeric'})}.`,true);load();
+  }catch(x){msg('gMsg','Tidak berjaya: '+x.message)}finally{$('gGo').disabled=false}
+};
+init();
+}
+</script>
+</body>
+</html>

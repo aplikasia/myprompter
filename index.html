@@ -190,8 +190,45 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 .eb.gold{background:linear-gradient(145deg,var(--rbpb),var(--rbpb2));color:var(--rbpt);box-shadow:inset 0 1px 0 rgba(255,255,255,.4)}
 .emode{display:none}#rd.edit .emode{display:inline-flex}#rd.edit .rmode{display:none}
 @media(max-width:380px){.eb{padding:0 10px;font-size:13px}}
+.acc{display:flex;align-items:center;gap:12px;padding:14px;border-radius:16px;background:var(--s2);border:1px solid var(--ln);margin-top:10px}
+.av{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:18px;background:linear-gradient(145deg,var(--gold),var(--gold2));color:#271a00;flex:none}
+.acc b{display:block;font-size:16px}.acc small{color:var(--mut);font-size:13px;word-break:break-all}
+.badge{display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:800;letter-spacing:.05em;padding:3px 9px;border-radius:999px;margin-top:4px}
+.badge.pr{background:linear-gradient(145deg,var(--gold),var(--gold2));color:#271a00}.badge.fr{background:var(--s3);color:var(--mut)}
+.badge svg.i{width:13px;height:13px}
+.tabs{display:flex;background:rgba(0,0,0,.25);border-radius:12px;padding:3px;margin-top:8px}
+.tabs button{flex:1;height:42px;border-radius:10px;font-weight:700;font-size:14px;color:var(--mut)}.tabs button.on{background:var(--s3);color:var(--ink)}
+.gbtn{width:100%;height:50px;border-radius:14px;background:#fff;color:#1f1f1f;font-weight:700;display:flex;align-items:center;justify-content:center;gap:10px;margin-top:12px}
+.gbtn i{font-style:normal;font-weight:800;font-size:18px;background:linear-gradient(90deg,#4285f4,#ea4335,#fbbc05,#34a853);-webkit-background-clip:text;background-clip:text;color:transparent}
+.or{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:12px;margin:14px 0 2px}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--ln2)}
+.lnk{color:var(--gold);font-weight:600;font-size:13.5px;margin-top:10px;display:inline-block}
+.phero{text-align:center;padding:10px 0 4px}
+.phero .cr{width:64px;height:64px;border-radius:20px;margin:0 auto 10px;display:grid;place-items:center;background:linear-gradient(145deg,var(--gold),var(--gold2));color:#271a00;box-shadow:0 12px 30px rgba(226,165,43,.35)}
+.phero .cr svg.i{width:32px;height:32px}
+.phero h3{margin:0;font-size:22px;font-weight:800}.phero p{margin:4px 0 0;color:var(--mut);font-size:14px}
+.feat{list-style:none;padding:0;margin:16px 0}.feat li{display:flex;gap:10px;align-items:flex-start;padding:7px 0;font-size:14.5px}
+.feat li svg.i{width:20px;height:20px;color:var(--gold);flex:none;margin-top:1px}
+.plans{display:grid;gap:10px}
+.plan{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:16px;border-radius:16px;background:var(--s2);border:1.5px solid var(--ln)}
+.plan.on{border-color:var(--gold);box-shadow:0 0 0 3px rgba(246,200,95,.18)}
+.plan .rd{width:22px;height:22px;border-radius:50%;border:2px solid var(--ln2);flex:none;display:grid;place-items:center}
+.plan.on .rd{border-color:var(--gold)}.plan.on .rd::after{content:"";width:11px;height:11px;border-radius:50%;background:var(--gold)}
+.plan b{display:block;font-size:15.5px}.plan small{color:var(--mut);font-size:12.5px}
+.plan .pr{margin-left:auto;text-align:right;white-space:nowrap}.plan .pr b{font-size:19px;color:var(--gold)}
+.save{font-size:10.5px;font-weight:800;color:#271a00;background:var(--gold);padding:2px 7px;border-radius:5px;margin-left:6px;vertical-align:2px}
+.secure{display:flex;align-items:center;justify-content:center;gap:6px;color:var(--mut);font-size:12.5px;margin-top:10px;text-align:center}
+.secure svg.i{width:15px;height:15px}
+#rdEdit{position:relative}
+#rdEdit.locked::after{content:"";position:absolute;right:-3px;top:-3px;width:16px;height:16px;border-radius:50%;background:linear-gradient(145deg,var(--gold),var(--gold2)) center/10px no-repeat;box-shadow:0 0 0 2px rgba(0,0,0,.25)}
+#mic.live{background:linear-gradient(145deg,#ff6b6b,#e03131);color:#fff;box-shadow:0 0 0 0 rgba(255,80,80,.6);animation:pulse 1.6s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,80,80,.55)}70%{box-shadow:0 0 0 14px rgba(255,80,80,0)}100%{box-shadow:0 0 0 0 rgba(255,80,80,0)}}
+#mic{position:relative}#mic.locked::after{content:"";position:absolute;right:2px;top:2px;width:13px;height:13px;border-radius:50%;background:linear-gradient(145deg,var(--gold),var(--gold2));box-shadow:0 0 0 2px rgba(0,0,0,.25)}
+#rd.voice #tx p.on{color:var(--ron)}
+#rd.voice #tx p.on .w.s{color:var(--racc)}
+@media(max-width:400px){.db{width:44px;height:44px}.db.big{width:60px;height:60px}.dock{gap:3px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
+<script src="config.js"></script>
 </head>
 <body>
 
@@ -199,6 +236,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
   <div class="wrap">
     <div class="top">
       <img class="lk" src="logo-myprompter.png" alt="MyPrompter, teleprompter untuk juruacara">
+      <button class="ib" id="accB" aria-label="Akaun" data-i="user"></button>
       <button class="ib" id="setA" aria-label="Tetapan paparan" data-i="adj"></button>
     </div>
     <div class="hero"><div class="glow"></div>
@@ -242,7 +280,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
     <button class="gb glass rmode" id="rdEdit" aria-label="Sunting skrip" data-i="edit"></button>
     <button class="gb glass rmode" id="rdSet" aria-label="Tetapan" data-i="adj"></button>
   </div>
-  <div class="spd glass">KELAJUAN <b id="spdV">4</b> / 10</div>
+  <div class="spd glass" id="spdP"><span id="spdN">KELAJUAN <b id="spdV">4</b> / 10</span><span id="vTxt" style="display:none">IKUT SUARA · <b>MENDENGAR</b></span></div>
   <div class="ebar glass" id="ebar">
     <button class="eb" id="eSeg" aria-label="Jadikan tajuk segmen"><span data-i="hash"></span>Segmen</button>
     <button class="eb" id="eNote" aria-label="Jadikan nota pentas"><span data-i="note"></span>Nota</button>
@@ -255,6 +293,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
     <button class="db big" id="play" aria-label="Main"></button>
     <button class="db" id="next" aria-label="Segmen seterusnya" data-i="next"></button>
     <button class="db" id="fast" aria-label="Laju" data-i="plus"></button>
+    <button class="db" id="mic" aria-label="Skrip ikut suara" data-i="mic"></button>
   </div>
   <div id="cd"><span id="cdn">3</span></div>
 </div>
@@ -270,6 +309,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
     <div class="rr"><span class="l">Jarak baris</span><input type="range" id="sLh" min="1.2" max="2.2" step="0.1" aria-label="Jarak baris"><span class="v" id="sLhV"></span></div>
     <div class="rr"><span class="l">Margin sisi</span><input type="range" id="sMg" min="8" max="80" step="2" aria-label="Margin sisi"><span class="v" id="sMgV"></span></div>
     <div class="rr"><span class="l">Penjajaran</span><div class="segc" data-k="align"><button data-v="left">Kiri</button><button data-v="center">Tengah</button></div></div>
+    <div class="rr"><span class="l">Bahasa suara</span><div class="segc" data-k="vlang"><button data-v="ms-MY">Melayu</button><button data-v="en-US">English</button></div></div>
     <div class="rr"><span class="l">Penanda</span><div class="segc" data-k="mark"><button data-v="28">Atas</button><button data-v="42">Tengah</button></div></div>
   </div></div>
   <div class="grp"><div class="lab">Pilihan</div><div class="rng">
@@ -326,6 +366,26 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
     <textarea class="inp sm" id="aiPrompt" style="display:none;margin-top:10px" readonly></textarea>
   </div>
 </div>
+<div class="sheet" id="shAcc" role="dialog" aria-label="Akaun">
+  <div class="grab"></div>
+  <div class="shh"><h2 id="accH">Akaun</h2><button class="ib" data-close aria-label="Tutup" data-i="x"></button></div>
+  <div id="accBody"></div>
+</div>
+<div class="sheet" id="shPay" role="dialog" aria-label="MyPrompter Premium">
+  <div class="grab"></div>
+  <div class="shh"><span></span><button class="ib" data-close aria-label="Tutup" data-i="x"></button></div>
+  <div class="phero"><div class="cr" data-i="crown"></div><h3>MyPrompter Premium</h3><p>Ciri profesional untuk juruacara</p></div>
+  <ul class="feat">
+    <li><span data-i="check"></span><span><b>Sunting terus di skrin bacaan</b>, betulkan nama dan atur cara saat akhir tanpa keluar</span></li>
+    <li><span data-i="check"></span><span>Tukar baris kepada segmen atau nota pentas dengan satu ketik</span></li>
+    <li><span data-i="check"></span><span><b>Skrip ikut suara</b>: skrin skrol sendiri mengikut suara anda, dan perkataan yang disebut bertukar warna</span></li>
+    <li><span data-i="check"></span><span>Semua ciri Premium baharu akan datang</span></li>
+  </ul>
+  <div class="plans" id="plans"></div>
+  <p class="err" id="payErr"></p>
+  <button class="btn g" id="payGo" style="width:100%"><span data-i="lock"></span><span id="payGoT">Langgan sekarang</span></button>
+  <div class="secure"><span data-i="shield"></span>Pembayaran selamat melalui ToyyibPay: FPX dan kad</div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -343,6 +403,12 @@ list:'M9 6h11M9 12h11M9 18h11M5 6v.01M5 12v.01M5 18v.01',clock:'M12 7v5l3 3M3 12
 file:'M14 3v4a1 1 0 0 0 1 1h4M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2zM9 13h6M9 17h6',
 check:'M5 12l5 5L20 7',hash:'M5 9h14M5 15h14M11 4L7 20M17 4l-4 16',note:'M8 4H6v16h2M16 4h2v16h-2',
 layers:'M12 4L3 9l9 5l9-5zM3 14l9 5l9-5',
+mic:'M9 5a3 3 0 0 1 6 0v5a3 3 0 0 1-6 0zM5 10a7 7 0 0 0 14 0M8 21h8M12 17v4',
+user:'M8 7a4 4 0 1 0 8 0a4 4 0 1 0-8 0M6 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2',
+crown:'M12 6l4 6l5-4l-2 10H5L3 8l5 4z',
+lock:'M5 13a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2zM8 11V7a4 4 0 1 1 8 0v4',
+shield:'M12 3a12 12 0 0 0 8.5 3A12 12 0 0 1 12 21A12 12 0 0 1 3.5 6A12 12 0 0 0 12 3M9 12l2 2l4-4',
+logout:'M14 8V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2v-2M9 12h12l-3-3M18 15l3-3',
 upload:'M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2M7 9l5-5l5 5M12 4v12',
 spark:'M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2-2a2 2 0 0 1-2-2a2 2 0 0 1-2 2zm0-12a2 2 0 0 1 2 2a2 2 0 0 1 2-2a2 2 0 0 1-2-2a2 2 0 0 1-2 2zM9 18a6 6 0 0 1 6-6a6 6 0 0 1-6-6a6 6 0 0 1-6 6a6 6 0 0 1 6 6z',
 kbd:'M2 8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zM6 10v.01M10 10v.01M14 10v.01M18 10v.01M6 14v.01M18 14v.01M10 14h4',
@@ -385,7 +451,7 @@ Hadirin dijemput menjamu selera. Hidangan telah tersedia di meja bufet.
 Terima kasih sekali lagi atas kehadiran semua. Selamat menjamu selera!`,t:Date.now()};
 
 let scripts=store.get('mcp.scripts',null);if(!scripts||!scripts.length){scripts=[SAMPLE];store.set('mcp.scripts',scripts)}
-const DEF={theme:0,font:'Arial',size:32,lh:1.55,mg:24,align:'left',mark:'42',mirror:'0',count:'1',speed:4,kar:'1'};
+const DEF={theme:0,font:'Arial',size:32,lh:1.55,mg:24,align:'left',mark:'42',mirror:'0',count:'1',speed:4,kar:'1',vlang:'ms-MY'};
 let S=Object.assign({},DEF,store.get('mcp.set2',{}));if(!S.kar)S.kar='1';if(!THEMES[S.theme])S.theme=0;
 let cur=null;
 
@@ -422,7 +488,7 @@ let delArm=0;$('edDel').onclick=()=>{if(!cur)return;if(Date.now()-delArm>2500){d
 
 /* reader */
 const tx=$('tx'),vw=$('vw'),mk=$('mk');
-let editing=false,kCache=new Map(),kLast=null,ps=[],segs=[],y=0,run=false,last=0,el=0,lock=null,cdT=null,curSeg=-1;
+let voiceOn=false,editing=false,kCache=new Map(),kLast=null,ps=[],segs=[],y=0,run=false,last=0,el=0,lock=null,cdT=null,curSeg=-1;
 function parse(body){
   segs=[];let h='';
   body.split(/\r?\n/).forEach(raw=>{const l=raw.trim();if(!l)return;
@@ -469,8 +535,8 @@ function upd(){if(editing)return;
   y=Math.min(Math.max(0,y),maxY());
   tx.style.transform=`translateY(${-y}px)`+(S.mirror==='1'?' scaleX(-1)':'');
   const m=markY()+y+2;let si=-1,act=null;
-  for(const p of ps){const top=p.offsetTop,on=top<=m+S.size*.3&&top+p.offsetHeight>m,isT=on&&!p.classList.contains('hd')&&!p.classList.contains('nt');p.classList.toggle('on',isT);if(isT)act=p;if(p.dataset.s!==undefined&&top<=m+S.size)si=+p.dataset.s}
-  karaoke(act,m+S.size*S.lh*0.5);
+  for(const p of ps){const top=p.offsetTop,on=!voiceOn&&top<=m+S.size*.3&&top+p.offsetHeight>m,isT=on&&!p.classList.contains('hd')&&!p.classList.contains('nt');p.classList.toggle('on',isT);if(isT)act=p;if(p.dataset.s!==undefined&&top<=m+S.size)si=+p.dataset.s}
+  if(voiceOn)vMark();else karaoke(act,m+S.size*S.lh*0.5);
   curSeg=si;$('seg').textContent=si>=0?segs[si]:(segs[0]||'Skrip');
   const mx=maxY();$('prog').style.width=(mx?y/mx*100:0)+'%';
   if(run&&y>=mx){pause();toast('Tamat skrip')}
@@ -478,13 +544,13 @@ function upd(){if(editing)return;
 function loop(ts){if(!run)return;const dt=last?Math.min(.1,(ts-last)/1000):0;last=ts;y+=dt*S.speed*S.size*0.3;el+=dt;tick();upd();requestAnimationFrame(loop)}
 function tick(){const s=Math.floor(el);$('clk').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
 async function wake(on){try{if(on&&navigator.wakeLock&&!lock){lock=await navigator.wakeLock.request('screen');lock.addEventListener('release',()=>lock=null)}else if(!on&&lock){await lock.release();lock=null}}catch(e){}}
-function play(){if(run||cdT)return;const go=()=>{run=true;last=0;setPlayIcon();wake(true);requestAnimationFrame(loop)};
+function play(){if(voiceOn)vStop();if(run||cdT)return;const go=()=>{run=true;last=0;setPlayIcon();wake(true);requestAnimationFrame(loop)};
   if(S.count==='1'&&el===0){let n=3;$('cdn').textContent=n;$('cd').classList.add('on');cdT=setInterval(()=>{n--;if(n<=0){clearInterval(cdT);cdT=null;$('cd').classList.remove('on');go()}else{$('cdn').textContent=n;const c=$('cdn');c.style.animation='none';void c.offsetWidth;c.style.animation=''}},800);setPlayIcon()}else go()}
-function pause(){run=false;if(cdT){clearInterval(cdT);cdT=null;$('cd').classList.remove('on')}setPlayIcon();wake(false)}
+function pause(){run=false;if(voiceOn)vStop();if(cdT){clearInterval(cdT);cdT=null;$('cd').classList.remove('on')}setPlayIcon();wake(false)}
 const toggle=()=>run||cdT?pause():play();
 function jumpSeg(d){const m=markY()+y;const hs=ps.filter(p=>p.dataset.s!==undefined);let t;
   if(d>0)t=hs.find(p=>p.offsetTop>m+5);else{const b=hs.filter(p=>p.offsetTop<m-5);t=b.length>1&&m-b[b.length-1].offsetTop<S.size*2?b[b.length-2]:b[b.length-1]}
-  y=t?t.offsetTop-markY():(d<0?0:y);upd()}
+  y=t?t.offsetTop-markY():(d<0?0:y);upd();if(voiceOn)vBuild()}
 function openRead(s){if(!s)return;cur=s;parse(s.body);y=0;el=0;tick();$('rd').classList.add('on');document.body.style.overflow='hidden';setPlayIcon();requestAnimationFrame(applyStyle)}
 function closeRead(){if(editing)exitEdit(false);pause();$('rd').classList.remove('on');document.body.style.overflow='';closeSheets();renderList()}
 
@@ -494,8 +560,8 @@ $('fast').onclick=()=>{S.speed=Math.min(10,S.speed+1);applyStyle()};$('slow').on
 let ty=null,ty0=0,drag=false;
 vw.addEventListener('touchstart',e=>{ty=e.touches[0].clientY;ty0=y;drag=false},{passive:true});
 vw.addEventListener('touchmove',e=>{if(ty===null||editing)return;const d=ty-e.touches[0].clientY;if(Math.abs(d)>8){drag=true;y=ty0+d;upd()}},{passive:true});
-vw.addEventListener('touchend',()=>{ty=null});
-vw.addEventListener('click',()=>{if(editing)return;if(drag){drag=false;return}toggle()});
+vw.addEventListener('touchend',()=>{ty=null;if(voiceOn&&drag)vBuild()});
+vw.addEventListener('click',()=>{if(editing)return;if(drag){drag=false;return}if(voiceOn){vStop();toast('Ikut suara dihentikan');return}toggle()});
 vw.addEventListener('wheel',e=>{if(editing)return;e.preventDefault();y+=e.deltaY;upd()},{passive:false});
 document.addEventListener('keydown',e=>{if(!$('rd').classList.contains('on')||editing)return;const k=e.key;
   if(k===' '||k==='Enter'){e.preventDefault();toggle()}else if(k==='ArrowDown'){e.preventDefault();y+=S.size*1.5;upd()}else if(k==='ArrowUp'){e.preventDefault();y-=S.size*1.5;upd()}
@@ -525,7 +591,7 @@ function curP(){const sel=getSelection();if(!sel.rangeCount)return null;let n=se
 function markCur(){if(!editing)return;const p=curP();tx.querySelectorAll('p.cur').forEach(x=>{if(x!==p)x.classList.remove('cur')});if(p)p.classList.add('cur')}
 document.addEventListener('selectionchange',markCur);
 function enterEdit(){
-  pause();editing=true;const rd=$('rd');rd.classList.add('edit');
+  if(voiceOn)vStop();pause();editing=true;const rd=$('rd');rd.classList.add('edit');
   tx.querySelectorAll('p.on').forEach(p=>p.classList.remove('on'));kClear(kLast);kLast=null;
   tx.style.transform='none';tx.contentEditable='true';tx.spellcheck=false;
   vw.scrollTop=y;$('seg').textContent='Mod sunting';
@@ -568,7 +634,7 @@ tx.addEventListener('keydown',e=>{
 tx.addEventListener('paste',e=>{if(!editing)return;e.preventDefault();const t=(e.clipboardData||window.clipboardData).getData('text/plain');
   const lines=t.replace(/\r/g,'').split('\n');document.execCommand('insertText',false,lines[0]);
   let p=curP();for(const l of lines.slice(1)){const np=document.createElement('p');const x=l.trim();if(x.startsWith('#')){np.className='hd';np.textContent=x.replace(/^#+\s*/,'')}else if(/^\[.*\]$/.test(x)){np.className='nt';np.textContent=x}else np.textContent=l;if(p){p.after(np);p=np}else tx.appendChild(np)}});
-$('rdEdit').onclick=e=>{e.stopPropagation();enterEdit()};
+$('rdEdit').onclick=e=>{e.stopPropagation();if(isPremium())enterEdit();else{pause();openPay()}};
 $('eDone').onclick=()=>exitEdit(true);
 $('eCancel').onclick=()=>exitEdit(false);
 $('eSeg').onmousedown=$('eNote').onmousedown=e=>e.preventDefault();
@@ -666,6 +732,169 @@ $('aiGo').onclick=aiGen;$('aiRe').onclick=aiGen;
 $('aiUse').onclick=()=>{const nm=$('aiName').value.trim();openDraft(($('aiType').value+(nm?' '+nm:'')).trim(),aiText);toast('Semak skrip dan tekan Simpan')};
 $('aiCopy').onclick=async()=>{const p=aiPrompt();try{await navigator.clipboard.writeText(p);toast('Arahan disalin')}catch(e){const t=$('aiPrompt');t.style.display='block';t.value=p;t.focus();t.select();toast('Salin teks di bawah')}};
 $('aiPaste').onclick=()=>{const nm=$('aiName').value.trim();openDraft(($('aiType').value+(nm?' '+nm:'')).trim(),'');toast('Tampal skrip dari AI di sini')};
+
+/* ---------- skrip ikut suara (Premium) ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null,vWords=[],vPtr=0,vTarget=0,vRaf=0,vLastHeard=0;
+const norm=w=>w.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9]/g,'');
+const same=(a,b)=>a===b||(a.length>=4&&b.length>=4&&a.slice(0,4)===b.slice(0,4)&&Math.abs(a.length-b.length)<=3);
+function vBuild(){vWords=[...tx.querySelectorAll('p:not(.hd):not(.nt) .w')].map(el=>({el,t:norm(el.textContent),p:el.closest('p')})).filter(w=>w.t);vWords.forEach((w,i)=>w.i=i);
+  const m=markY()+y;vPtr=Math.max(0,vWords.findIndex(w=>w.p.offsetTop+w.el.offsetTop>=m-4));if(vPtr<0)vPtr=0}
+function vMatch(heard){
+  if(!heard.length||!vWords.length)return;
+  const H=heard.slice(-6);let best=-1,bs=0;
+  const lo=Math.max(0,vPtr-4),hi=Math.min(vWords.length-1,vPtr+40);
+  for(let j=lo;j<=hi;j++){let i=j,sc=0;
+    for(let r=H.length-1;r>=0&&i>=0;r--){for(let k=0;k<3&&i-k>=0;k++){if(same(H[r],vWords[i-k].t)){sc+=1+(k===0?.2:0);i=i-k-1;break}}}
+    if(sc>bs+.01||(Math.abs(sc-bs)<.01&&best>=0&&Math.abs(j-vPtr)<Math.abs(best-vPtr))){bs=sc;best=j}}
+  const need=H.length>=2?2:1.2;
+  if(best>=0&&bs>=need&&!(best<vPtr-1&&bs<3)){vPtr=best+1;vLastHeard=Date.now();vFollow()}
+}
+function vFollow(){const w=vWords[Math.min(vPtr,vWords.length-1)];if(!w)return;const top=w.el.offsetTop;vTarget=top-markY();if(!vRaf)vRaf=requestAnimationFrame(vAnim)}
+function vAnim(){vRaf=0;if(!voiceOn)return;const d=vTarget-y;if(Math.abs(d)>0.5){y+=d*0.12;upd();vRaf=requestAnimationFrame(vAnim)}else{y=vTarget;upd()}}
+function vMark(){
+  const w=vWords[Math.max(0,vPtr-1)];const P=w?w.p:null;
+  ps.forEach(p=>{if(p!==P&&p.classList.contains('on')){p.classList.remove('on');kClear(p)}});
+  if(!P)return;P.classList.add('on');
+  for(const x of vWords){if(x.p!==P)continue;x.el.classList.toggle('s',x.i<vPtr);x.el.classList.remove('c')}
+}
+function vStart(){
+  if(!SR){toast('Peranti ini tidak menyokong ikut suara. Gunakan Chrome di Android atau komputer.');return}
+  if(run||cdT){run=false;if(cdT){clearInterval(cdT);cdT=null;$('cd').classList.remove('on')}setPlayIcon()}
+  voiceOn=true;$('rd').classList.add('voice');$('mic').classList.add('live');$('spdN').style.display='none';$('vTxt').style.display='';
+  tx.querySelectorAll('p.on').forEach(p=>{p.classList.remove('on');kClear(p)});kLast=null;
+  vBuild();vFollow();wake(true);
+  rec=new SR();rec.lang=(S.vlang||'ms-MY');rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=1;
+  rec.onresult=e=>{let t='';for(let i=e.resultIndex;i<e.results.length;i++)t+=' '+e.results[i][0].transcript;vMatch(t.split(/\s+/).map(norm).filter(Boolean))};
+  rec.onerror=e=>{if(e.error==='not-allowed'||e.error==='service-not-allowed'){toast('Benarkan akses mikrofon untuk ikut suara');vStop()}};
+  rec.onend=()=>{if(voiceOn){try{rec.start()}catch(e){}}};
+  try{rec.start();toast('Mula bercakap. Skrip akan ikut suara anda.')}catch(e){toast('Mikrofon tidak dapat dibuka');vStop()}
+  (function tickV(){if(!voiceOn)return;el+= .5;tick();setTimeout(tickV,500)})();
+}
+function vStop(){
+  voiceOn=false;$('rd').classList.remove('voice');$('mic').classList.remove('live');$('spdN').style.display='';$('vTxt').style.display='none';
+  if(rec){rec.onend=null;try{rec.stop()}catch(e){}rec=null}
+  if(vRaf){cancelAnimationFrame(vRaf);vRaf=0}
+  vWords.forEach(w=>w.el.classList.remove('s','c'));tx.querySelectorAll('p.on').forEach(p=>p.classList.remove('on'));
+  wake(false);upd();
+}
+$('mic').onclick=e=>{e.stopPropagation();if(voiceOn){vStop();return}if(!isPremium()){pause();openPay();return}vStart()};
+
+/* ---------- akaun dan premium (Firebase + ToyyibPay) ---------- */
+const CFG=window.MP_CONFIG||null;
+const LIVE=!!(CFG&&CFG.firebase&&CFG.firebase.apiKey&&!/ISI_/.test(CFG.firebase.apiKey));
+let FB=null,user=null,profile=null,profUnsub=null,authReady=false,accTab='login',accMsg='',plan='monthly',payBusy=false;
+let pricing={premiumEnabled:true,monthly:9.9,yearly:79,yearlyEnabled:true,monthlyDays:30,yearlyDays:365};
+const rm=n=>'RM'+Number(n).toFixed(2).replace(/\.00$/,'');
+function isPremium(){if(!LIVE)return true;if(!pricing.premiumEnabled)return true;const t=profile&&profile.premiumUntil;return !!(t&&t.toMillis&&t.toMillis()>Date.now())}
+function premUntil(){const t=profile&&profile.premiumUntil;return t&&t.toDate?t.toDate():null}
+function updLock(){const l=!isPremium();$('rdEdit').classList.toggle('locked',l);$('mic').classList.toggle('locked',l)}
+const FBV='10.12.2';
+async function fbInit(){
+  if(!LIVE)return;
+  try{for(const m of['app','auth','firestore','functions'])await loadJS(`https://www.gstatic.com/firebasejs/${FBV}/firebase-${m}-compat.js`)}catch(e){toast('Tiada sambungan. Akaun tidak dapat dimuat.');return}
+  firebase.initializeApp(CFG.firebase);
+  FB={auth:firebase.auth(),db:firebase.firestore(),fn:firebase.app().functions(CFG.region||'asia-southeast1')};
+  FB.db.doc('settings/pricing').onSnapshot(d=>{if(d.exists)pricing=Object.assign(pricing,d.data());renderPay();updLock()},()=>{});
+  FB.auth.onAuthStateChanged(u=>{
+    user=u;authReady=true;if(profUnsub){profUnsub();profUnsub=null}profile=null;
+    if(u){profUnsub=FB.db.doc('users/'+u.uid).onSnapshot(d=>{profile=d.exists?d.data():null;renderAcc();updLock()},()=>{})}
+    renderAcc();updLock();handleReturn();
+  });
+  try{const r=await FB.auth.getRedirectResult();if(r&&r.user)await ensureProfile(r.user)}catch(e){}
+}
+function errMy(e){const c=(e&&e.code)||'';return({
+ 'auth/invalid-email':'Format e-mel tidak sah.','auth/missing-password':'Masukkan kata laluan.','auth/weak-password':'Kata laluan perlu sekurang-kurangnya 6 aksara.',
+ 'auth/email-already-in-use':'E-mel ini sudah didaftarkan. Sila log masuk.','auth/invalid-credential':'E-mel atau kata laluan salah.','auth/wrong-password':'E-mel atau kata laluan salah.',
+ 'auth/user-not-found':'Akaun tidak dijumpai.','auth/too-many-requests':'Terlalu banyak cubaan. Cuba sebentar lagi.','auth/network-request-failed':'Tiada sambungan internet.',
+ 'auth/popup-closed-by-user':'Log masuk dibatalkan.','auth/unauthorized-domain':'Domain ini belum dibenarkan dalam Firebase.'
+}[c])||(e&&e.message)||'Ralat tidak dijangka.'}
+async function ensureProfile(u,extra){const ref=FB.db.doc('users/'+u.uid);const d=await ref.get();
+  if(!d.exists)await ref.set(Object.assign({name:u.displayName||'',email:u.email||'',phone:'',createdAt:firebase.firestore.FieldValue.serverTimestamp()},extra||{}))}
+function renderAcc(){
+  const B=$('accBody');if(!B)return;
+  if(!LIVE){B.innerHTML='<p class="hint" style="margin-top:8px">Sistem akaun belum disambungkan untuk versi ini. Semua ciri boleh digunakan secara percuma.</p>';return}
+  if(!authReady){B.innerHTML='<p class="hint">Memuatkan…</p>';return}
+  if(user){
+    const nm=(profile&&profile.name)||user.displayName||user.email||'Pengguna';const pu=premUntil();const pr=isPremium()&&pu;
+    $('accH').textContent='Akaun saya';
+    B.innerHTML=`<div class="acc"><div class="av">${esc(nm.trim()[0]||'U').toUpperCase()}</div><div style="flex:1"><b>${esc(nm)}</b><small>${esc(user.email||'')}</small><br>
+      ${pr?`<span class="badge pr">${ic('crown')}PREMIUM</span>`:`<span class="badge fr">PERCUMA</span>`}</div></div>
+      ${pr?`<p class="hint">Premium aktif sehingga <b style="color:var(--ink)">${esc(pu.toLocaleDateString('ms-MY',{day:'numeric',month:'long',year:'numeric'}))}</b>. Anda boleh lanjutkan bila-bila masa.</p>`:''}
+      <button class="btn g" id="aPay" style="width:100%;margin-top:14px">${ic('crown')}${pr?'Lanjutkan Premium':'Langgan Premium'}</button>
+      <button class="btn o" id="aOut" style="width:100%;margin-top:10px">${ic('logout')}Log keluar</button>`;
+    $('aPay').onclick=()=>{closeSheets();setTimeout(openPay,150)};
+    $('aOut').onclick=()=>{FB.auth.signOut();toast('Anda telah log keluar')};
+    return;
+  }
+  $('accH').textContent=accTab==='login'?'Log masuk':'Daftar akaun';
+  const reg=accTab==='reg';
+  B.innerHTML=`${accMsg?`<p class="tip" style="margin-top:4px">${esc(accMsg)}</p>`:''}
+   <div class="tabs"><button data-t="login" class="${reg?'':'on'}">Log masuk</button><button data-t="reg" class="${reg?'on':''}">Daftar</button></div>
+   <button class="gbtn" id="aG"><i>G</i>Teruskan dengan Google</button>
+   <div class="or">atau dengan e-mel</div>
+   ${reg?`<label class="fl" for="aN">Nama penuh</label><input class="inp" id="aN" autocomplete="name" placeholder="Ahmad bin Ali">
+   <label class="fl" for="aP">No. telefon</label><input class="inp" id="aP" type="tel" autocomplete="tel" placeholder="0123456789">`:''}
+   <label class="fl" for="aE">E-mel</label><input class="inp" id="aE" type="email" autocomplete="email" placeholder="nama@email.com">
+   <label class="fl" for="aW">Kata laluan</label><input class="inp" id="aW" type="password" autocomplete="${reg?'new-password':'current-password'}" placeholder="${reg?'Sekurang-kurangnya 6 aksara':'Kata laluan'}">
+   <p class="err" id="aErr"></p>
+   <button class="btn p" id="aGo" style="width:100%">${reg?'Daftar akaun':'Log masuk'}</button>
+   ${reg?'':'<button class="lnk" id="aF">Lupa kata laluan?</button>'}`;
+  B.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{accTab=b.dataset.t;renderAcc()});
+  const err=m=>{$('aErr').textContent=m};
+  $('aG').onclick=async()=>{err('');const pv=new firebase.auth.GoogleAuthProvider();
+    try{const r=await FB.auth.signInWithPopup(pv);await ensureProfile(r.user);accMsg='';closeSheets();toast('Selamat datang!')}
+    catch(e){if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment'){FB.auth.signInWithRedirect(pv)}else err(errMy(e))}};
+  $('aGo').onclick=async()=>{err('');const em=$('aE').value.trim(),pw=$('aW').value;
+    if(!em){err('Masukkan e-mel.');return}if(!pw){err('Masukkan kata laluan.');return}
+    const btn=$('aGo');btn.disabled=true;
+    try{
+      if(reg){const nm=$('aN').value.trim(),ph=$('aP').value.replace(/[^\d+]/g,'');
+        if(!nm){err('Masukkan nama.');btn.disabled=false;return}
+        if(!/^\+?\d{9,13}$/.test(ph)){err('Masukkan no. telefon yang sah.');btn.disabled=false;return}
+        const r=await FB.auth.createUserWithEmailAndPassword(em,pw);await r.user.updateProfile({displayName:nm});
+        await FB.db.doc('users/'+r.user.uid).set({name:nm,phone:ph,email:em,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+        toast('Akaun berjaya didaftarkan')}
+      else{await FB.auth.signInWithEmailAndPassword(em,pw);toast('Selamat kembali!')}
+      accMsg='';closeSheets();if(pendingPay){pendingPay=false;setTimeout(openPay,200)}
+    }catch(e){err(errMy(e))}finally{btn.disabled=false}};
+  const f=$('aF');if(f)f.onclick=async()=>{const em=$('aE').value.trim();if(!em){err('Masukkan e-mel dahulu.');return}
+    try{await FB.auth.sendPasswordResetEmail(em);err('');toast('Pautan tetapan semula dihantar ke e-mel')}catch(e){err(errMy(e))}};
+}
+let pendingPay=false;
+function openAcc(msg){accMsg=msg||'';renderAcc();openSheet('shAcc')}
+$('accB').onclick=()=>openAcc();
+function renderPay(){
+  const P=$('plans');if(!P)return;
+  const opts=[{k:'monthly',t:'Bulanan',s:`${pricing.monthlyDays} hari akses`,p:pricing.monthly,u:'/bulan'}];
+  if(pricing.yearlyEnabled)opts.push({k:'yearly',t:'Tahunan',s:`${pricing.yearlyDays} hari akses`,p:pricing.yearly,u:'/tahun',sv:pricing.monthly>0?Math.round((1-pricing.yearly/(pricing.monthly*12))*100):0});
+  if(!opts.find(o=>o.k===plan))plan='monthly';
+  P.innerHTML=opts.map(o=>`<button class="plan${o.k===plan?' on':''}" data-p="${o.k}"><span class="rd"></span><span><b>${o.t}${o.sv>0?`<span class="save">JIMAT ${o.sv}%</span>`:''}</b><small>${esc(o.s)}</small></span><span class="pr"><b>${rm(o.p)}</b><small>${o.u}</small></span></button>`).join('');
+  P.querySelectorAll('.plan').forEach(b=>b.onclick=()=>{plan=b.dataset.p;renderPay()});
+}
+function openPay(){
+  if(LIVE&&authReady&&!user){pendingPay=true;openAcc('Daftar atau log masuk dahulu untuk melanggan Premium.');return}
+  $('payErr').textContent='';renderPay();openSheet('shPay');
+}
+$('payGo').onclick=async()=>{
+  if(payBusy)return;
+  if(!LIVE){$('payErr').textContent='Pembayaran belum disambungkan untuk versi ini.';return}
+  if(!user){closeSheets();pendingPay=true;setTimeout(()=>openAcc('Log masuk dahulu untuk melanggan.'),150);return}
+  payBusy=true;$('payGoT').textContent='Menyediakan bil…';$('payErr').textContent='';
+  try{const r=await FB.fn.httpsCallable('createBill')({plan});location.href=r.data.url}
+  catch(e){$('payErr').textContent=(e&&e.message)||'Bil tidak dapat dibuat. Cuba lagi.';payBusy=false;$('payGoT').textContent='Langgan sekarang'}
+};
+let returnDone=false;
+async function handleReturn(){
+  if(returnDone||!user)return;const q=new URLSearchParams(location.search);const pid=q.get('order_id');if(!pid||!q.get('billcode'))return;
+  returnDone=true;history.replaceState(null,'',location.pathname);
+  if(q.get('status_id')==='3'){toast('Pembayaran tidak berjaya');return}
+  toast('Mengesahkan pembayaran…');
+  try{const r=await FB.fn.httpsCallable('verifyPayment')({paymentId:pid});
+    if(r.data.status==='paid')toast('Terima kasih! Premium telah aktif');else toast('Pembayaran masih diproses. Semak semula sebentar lagi.')}
+  catch(e){toast('Pembayaran belum dapat disahkan')}
+}
+fbInit();updLock();renderPay();
 
 renderList();applyStyle();
 if('serviceWorker' in navigator&&location.protocol==='https:'){window.addEventListener('load',()=>{navigator.serviceWorker.register('sw.js').catch(()=>{})})}
