@@ -552,7 +552,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 </div>
 <div class="sheet" id="shVid" role="dialog" aria-label="Video siap">
   <div class="grab"></div>
-  <div class="shh"><h2>VIDEO SIAP</h2><span class="vinfo" id="vInfo"></span></div>
+  <div class="shh"><h2 style="flex:1">VIDEO SIAP</h2><span class="vinfo" id="vInfo" style="margin-right:10px"></span><button class="ib" id="vDel" aria-label="Buang video ini" data-i="x"></button></div>
   <video id="vOut" controls playsinline></video>
   <p class="hint" style="text-align:center;margin-top:10px">Skrip tidak kelihatan dalam video. Simpan video sebelum merakam semula, atau ia akan hilang.</p>
   <button class="btn g" id="vSave" style="width:100%;margin-top:14px"><span data-i="dl"></span>Simpan video</button>
@@ -851,6 +851,11 @@ $('vSave').onclick=()=>{if(!camBlob)return;const a=document.createElement('a');a
 $('vShare').onclick=async()=>{if(!camBlob)return;const f=new File([camBlob],vName(),{type:camBlob.type});
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:cur?cur.title:'MyPrompter'});camSaved=true}catch(e){}}
   else toast('Kongsi tidak disokong di sini. Tekan Simpan video dahulu.')};
+$('vDel').onclick=()=>{
+  if(!camSaved&&!confirm('Buang video ini? Video yang belum disimpan tidak boleh dipulihkan.'))return;
+  $('vOut').pause();$('vOut').removeAttribute('src');$('vOut').load();
+  if(camUrl){URL.revokeObjectURL(camUrl);camUrl=null}camBlob=null;camSaved=true;
+  closeSheets();y=0;el=0;tick();upd();toast('Video dibuang')};
 $('vAgain').onclick=()=>{closeSheets();$('vOut').pause();y=0;el=0;tick();upd()};
 /* Ikut suara dalam mod video: kesan bila anda bercakap menggunakan mikrofon rakaman yang sama */
 let vadOn=false,vadCtx=null,vadAn=null,vadSrc=null,vadRaf=0,vadFloor=0.01,vadLast=0,vadSpk=false,vadBuf=null,vadT=0;
