@@ -231,6 +231,10 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 #rd.voice #tx p.on{color:var(--ron)}
 #rd.voice #tx p.on .w.s{color:var(--racc)}
 @media(max-width:400px){.db{width:44px;height:44px}.db.big{width:60px;height:60px}.dock{gap:3px}}
+.chk{display:flex;gap:10px;align-items:flex-start;margin:14px 0 4px;font-size:13.5px;line-height:1.5;color:#cfd5e8;cursor:pointer}
+.chk input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--gold);flex:none}
+.chk a,.tlink{color:var(--gold);font-weight:600}
+.tlink{display:block;text-align:center;font-size:12.5px;margin-top:16px;text-decoration:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 <script src="config.js"></script>
@@ -390,6 +394,16 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
   <p class="err" id="payErr"></p>
   <button class="btn g" id="payGo" style="width:100%"><span data-i="lock"></span><span id="payGoT">Langgan sekarang</span></button>
   <div class="secure"><span data-i="shield"></span>Pembayaran selamat melalui ToyyibPay: FPX dan kad</div>
+</div>
+<div class="sheet" id="shTerms" role="dialog" aria-label="Terma dan Syarat">
+  <div class="grab"></div>
+  <div class="shh"><h2>Terma dan Syarat</h2></div>
+  <p class="hint" style="margin-top:6px">Sebelum meneruskan, sila baca dan bersetuju dengan Terma dan Syarat serta Dasar Privasi MyPrompter. Ini termasuk had liabiliti: kami tidak bertanggungjawab ke atas sebarang kerugian semasa menggunakan aplikasi ini, setakat yang dibenarkan undang-undang.</p>
+  <a class="btn o" href="terma.html" target="_blank" rel="noopener" style="width:100%;margin-top:12px;text-decoration:none">Baca Terma dan Syarat</a>
+  <label class="chk"><input type="checkbox" id="tChk"><span>Saya telah membaca dan bersetuju dengan Terma dan Syarat serta Dasar Privasi.</span></label>
+  <p class="err" id="tErr"></p>
+  <button class="btn g" id="tOk" style="width:100%">Setuju dan teruskan</button>
+  <button class="lnk" id="tOut" style="display:block;margin:12px auto 0">Log keluar</button>
 </div>
 <div class="toast" id="toast"></div>
 
@@ -578,7 +592,7 @@ window.addEventListener('resize',()=>{if($('rd').classList.contains('on'))applyS
 /* sheets */
 function openSheet(id){$('dim').classList.add('on');$(id).classList.add('on')}
 function closeSheets(){$('dim').classList.remove('on');document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('on'))}
-$('dim').onclick=closeSheets;document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeSheets);
+$('dim').onclick=()=>{closeSheets();if(typeof checkTerms==='function')setTimeout(checkTerms,200)};document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeSheets);
 $('rdSet').onclick=()=>{pause();openSheet('shSet')};$('setA').onclick=()=>openSheet('shSet');
 $('segB').onclick=e=>{e.stopPropagation();if(editing)return;pause();renderSegs();openSheet('shSeg')};
 $('segL').onclick=e=>{const b=e.target.closest('[data-j]');if(!b)return;const p=ps.find(p=>p.dataset.s===b.dataset.j);if(p){y=p.offsetTop-markY();upd()}closeSheets()};
@@ -804,7 +818,7 @@ async function fbInit(){
   FB.db.doc('settings/pricing').onSnapshot(d=>{if(d.exists)pricing=Object.assign(pricing,d.data());renderPay();updLock()},()=>{});
   FB.auth.onAuthStateChanged(u=>{
     user=u;authReady=true;if(profUnsub){profUnsub();profUnsub=null}profile=null;
-    if(u){profUnsub=FB.db.doc('users/'+u.uid).onSnapshot(d=>{profile=d.exists?d.data():null;renderAcc();updLock()},()=>{})}
+    if(u){profUnsub=FB.db.doc('users/'+u.uid).onSnapshot(d=>{profile=d.exists?d.data():null;renderAcc();updLock();checkTerms()},()=>{})}
     renderAcc();updLock();handleReturn();
   });
   try{const r=await FB.auth.getRedirectResult();if(r&&r.user)await ensureProfile(r.user)}catch(e){}
@@ -836,7 +850,8 @@ function renderAcc(){
       ${pr?`<span class="badge pr">${ic('crown')}PREMIUM</span>`:`<span class="badge fr">PERCUMA</span>`}</div></div>
       ${pr?`<p class="hint">Premium aktif sehingga <b style="color:var(--ink)">${esc(pu.toLocaleDateString('ms-MY',{day:'numeric',month:'long',year:'numeric'}))}</b>. Anda boleh lanjutkan bila-bila masa.</p>`:''}
       <button class="btn g" id="aPay" style="width:100%;margin-top:14px">${ic('crown')}${pr?'Lanjutkan Premium':'Langgan Premium'}</button>
-      <button class="btn o" id="aOut" style="width:100%;margin-top:10px">${ic('logout')}Log keluar</button>`;
+      <button class="btn o" id="aOut" style="width:100%;margin-top:10px">${ic('logout')}Log keluar</button>
+      <a class="tlink" href="terma.html" target="_blank" rel="noopener">Terma dan Syarat · Dasar Privasi</a>`;
     $('aPay').onclick=()=>{closeSheets();setTimeout(openPay,150)};
     $('aOut').onclick=()=>{FB.auth.signOut();toast('Anda telah log keluar')};
     return;
@@ -852,12 +867,14 @@ function renderAcc(){
    <label class="fl" for="aE">E-mel</label><input class="inp" id="aE" type="email" autocomplete="email" placeholder="nama@email.com">
    <label class="fl" for="aW">Kata laluan</label><input class="inp" id="aW" type="password" autocomplete="${reg?'new-password':'current-password'}" placeholder="${reg?'Sekurang-kurangnya 6 aksara':'Kata laluan'}">
    <p class="err" id="aErr"></p>
+   ${reg?'<label class="chk"><input type="checkbox" id="aT"><span>Saya telah membaca dan bersetuju dengan <a href="terma.html" target="_blank" rel="noopener">Terma dan Syarat serta Dasar Privasi</a>.</span></label>':''}
    <button class="btn p" id="aGo" style="width:100%">${reg?'Daftar akaun':'Log masuk'}</button>
    ${reg?'':'<button class="lnk" id="aF">Lupa kata laluan?</button>'}`;
   B.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{accTab=b.dataset.t;renderAcc()});
   const err=m=>{$('aErr').textContent=m};
   $('aG').onclick=async()=>{err('');const pv=new firebase.auth.GoogleAuthProvider();
-    try{const r=await FB.auth.signInWithPopup(pv);await ensureProfile(r.user);accMsg='';closeSheets();toast('Selamat datang!')}
+    const tk=$('aT');if(reg&&!tk.checked){err('Sila tanda persetujuan Terma dan Syarat dahulu.');return}
+    try{const r=await FB.auth.signInWithPopup(pv);await ensureProfile(r.user,reg?termsFields():null);accMsg='';closeSheets();toast('Selamat datang!')}
     catch(e){if(e.code==='auth/popup-blocked'||e.code==='auth/operation-not-supported-in-this-environment'){FB.auth.signInWithRedirect(pv)}else err(errMy(e))}};
   $('aGo').onclick=async()=>{err('');const em=$('aE').value.trim(),pw=$('aW').value;
     if(!em){err('Masukkan e-mel.');return}if(!pw){err('Masukkan kata laluan.');return}
@@ -866,8 +883,9 @@ function renderAcc(){
       if(reg){const nm=$('aN').value.trim(),ph=$('aP').value.replace(/[^\d+]/g,'');
         if(!nm){err('Masukkan nama.');btn.disabled=false;return}
         if(!/^\+?\d{9,13}$/.test(ph)){err('Masukkan no. telefon yang sah.');btn.disabled=false;return}
+        if(!$('aT').checked){err('Sila tanda persetujuan Terma dan Syarat dahulu.');btn.disabled=false;return}
         const r=await FB.auth.createUserWithEmailAndPassword(em,pw);await r.user.updateProfile({displayName:nm});
-        await FB.db.doc('users/'+r.user.uid).set({name:nm,phone:ph,email:em,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+        await FB.db.doc('users/'+r.user.uid).set(Object.assign({name:nm,phone:ph,email:r.user.email||em,createdAt:firebase.firestore.FieldValue.serverTimestamp()},termsFields()));
         toast('Akaun berjaya didaftarkan')}
       else{await FB.auth.signInWithEmailAndPassword(em,pw);toast('Selamat kembali!')}
       accMsg='';closeSheets();if(pendingPay){pendingPay=false;setTimeout(openPay,200)}
@@ -876,6 +894,8 @@ function renderAcc(){
     try{await FB.auth.sendPasswordResetEmail(em);err('');toast('Pautan tetapan semula dihantar ke e-mel')}catch(e){err(errMy(e))}};
 }
 let pendingPay=false;
+const TERMS_V='2026-11-30';
+const termsFields=()=>({termsVersion:TERMS_V,termsAcceptedAt:firebase.firestore.FieldValue.serverTimestamp()});
 function openAcc(msg){accMsg=msg||'';renderAcc();openSheet('shAcc')}
 $('accB').onclick=()=>openAcc();
 function renderPay(){
@@ -898,6 +918,18 @@ $('payGo').onclick=async()=>{
   try{const r=await payApi('/create-bill',{plan});location.href=r.url}
   catch(e){$('payErr').textContent=(e&&e.message)||'Bil tidak dapat dibuat. Cuba lagi.';payBusy=false;$('payGoT').textContent='Langgan sekarang'}
 };
+function checkTerms(){
+  if(!LIVE||!user||!profile)return;
+  if(profile.termsVersion===TERMS_V){$('shTerms').classList.remove('on');return}
+  $('tChk').checked=false;$('tErr').textContent='';
+  if(!$('shTerms').classList.contains('on')){closeSheets();setTimeout(()=>openSheet('shTerms'),120)}
+}
+$('tOk').onclick=async()=>{
+  if(!$('tChk').checked){$('tErr').textContent='Sila tanda kotak persetujuan dahulu.';return}
+  try{await FB.db.doc('users/'+user.uid).update(termsFields());closeSheets();toast('Terima kasih')}
+  catch(e){$('tErr').textContent='Tidak dapat simpan. Semak sambungan dan cuba lagi.'}
+};
+$('tOut').onclick=()=>{closeSheets();FB.auth.signOut();toast('Anda telah log keluar')};
 let returnDone=false;
 async function handleReturn(){
   if(returnDone||!user)return;const q=new URLSearchParams(location.search);const pid=q.get('order_id');if(!pid||!q.get('billcode'))return;
