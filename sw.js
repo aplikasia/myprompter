@@ -1,4 +1,4 @@
-const CACHE='mc-prompter-v40';
+const CACHE='mc-prompter-v41';
 const CORE=['./','./index.html','./manifest.webmanifest','./icon-192-v2.png','./icon-512-v2.png','./icon-maskable-512-v2.png','./apple-touch-icon-v2.png','./config.js','./terma.html','./admin.html','./admin.webmanifest','./admin-icon-192.png','./admin-icon-512.png','./admin-icon-maskable-512.png','./admin-apple-touch-icon.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(CORE)).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()))});
