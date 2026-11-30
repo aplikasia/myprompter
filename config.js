@@ -4,6 +4,8 @@
  */
 window.MP_CONFIG = {
   region: "asia-southeast1",
+  // Alamat pelayan bayaran Cloudflare Worker (lihat SETUP-CLOUDFLARE.md). Kosong = bayaran belum disambungkan.
+  api: "",
   firebase: {
     apiKey: "AIzaSyATHIpc7uhxe46_tsZJs8luXwHaLls85uo",
     authDomain: "myprompter-c8014.firebaseapp.com",

@@ -798,9 +798,9 @@ function updLock(){const l=!isPremium();$('rdEdit').classList.toggle('locked',l)
 const FBV='10.12.2';
 async function fbInit(){
   if(!LIVE)return;
-  try{for(const m of['app','auth','firestore','functions'])await loadJS(`https://www.gstatic.com/firebasejs/${FBV}/firebase-${m}-compat.js`)}catch(e){toast('Tiada sambungan. Akaun tidak dapat dimuat.');return}
+  try{for(const m of['app','auth','firestore'])await loadJS(`https://www.gstatic.com/firebasejs/${FBV}/firebase-${m}-compat.js`)}catch(e){toast('Tiada sambungan. Akaun tidak dapat dimuat.');return}
   firebase.initializeApp(CFG.firebase);
-  FB={auth:firebase.auth(),db:firebase.firestore(),fn:firebase.app().functions(CFG.region||'asia-southeast1')};
+  FB={auth:firebase.auth(),db:firebase.firestore()};
   FB.db.doc('settings/pricing').onSnapshot(d=>{if(d.exists)pricing=Object.assign(pricing,d.data());renderPay();updLock()},()=>{});
   FB.auth.onAuthStateChanged(u=>{
     user=u;authReady=true;if(profUnsub){profUnsub();profUnsub=null}profile=null;
@@ -808,6 +808,14 @@ async function fbInit(){
     renderAcc();updLock();handleReturn();
   });
   try{const r=await FB.auth.getRedirectResult();if(r&&r.user)await ensureProfile(r.user)}catch(e){}
+}
+async function payApi(path,body){
+  if(!CFG.api)throw new Error('Pembayaran belum disambungkan. Cuba lagi kemudian.');
+  const t=await user.getIdToken();
+  const r=await fetch(CFG.api.replace(/\/$/,'')+path,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify(body)});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw new Error(d.error||'Ralat pelayan. Cuba lagi.');
+  return d;
 }
 function errMy(e){const c=(e&&e.code)||'';return({
  'auth/invalid-email':'Format e-mel tidak sah.','auth/missing-password':'Masukkan kata laluan.','auth/weak-password':'Kata laluan perlu sekurang-kurangnya 6 aksara.',
@@ -887,7 +895,7 @@ $('payGo').onclick=async()=>{
   if(!LIVE){$('payErr').textContent='Pembayaran belum disambungkan untuk versi ini.';return}
   if(!user){closeSheets();pendingPay=true;setTimeout(()=>openAcc('Log masuk dahulu untuk melanggan.'),150);return}
   payBusy=true;$('payGoT').textContent='Menyediakan bil…';$('payErr').textContent='';
-  try{const r=await FB.fn.httpsCallable('createBill')({plan});location.href=r.data.url}
+  try{const r=await payApi('/create-bill',{plan});location.href=r.url}
   catch(e){$('payErr').textContent=(e&&e.message)||'Bil tidak dapat dibuat. Cuba lagi.';payBusy=false;$('payGoT').textContent='Langgan sekarang'}
 };
 let returnDone=false;
@@ -896,8 +904,8 @@ async function handleReturn(){
   returnDone=true;history.replaceState(null,'',location.pathname);
   if(q.get('status_id')==='3'){toast('Pembayaran tidak berjaya');return}
   toast('Mengesahkan pembayaran…');
-  try{const r=await FB.fn.httpsCallable('verifyPayment')({paymentId:pid});
-    if(r.data.status==='paid')toast('Terima kasih! Premium telah aktif');else toast('Pembayaran masih diproses. Semak semula sebentar lagi.')}
+  try{const r=await payApi('/verify',{paymentId:pid});
+    if(r.status==='paid')toast('Terima kasih! Premium telah aktif');else toast('Pembayaran masih diproses. Semak semula sebentar lagi.')}
   catch(e){toast('Pembayaran belum dapat disahkan')}
 }
 fbInit();updLock();renderPay();

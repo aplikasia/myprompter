@@ -1,3 +1,5 @@
+> **Tiada kad untuk pelan Blaze?** Ikut [SETUP-CLOUDFLARE.md](SETUP-CLOUDFLARE.md) untuk pelayan bayaran percuma. Langkah 1, 2, 5 dan 6 di bawah masih sama; langkah 4 (Cloud Functions) tidak diperlukan.
+
 # Panduan pasang langganan Premium MyPrompter
 
 Selagi langkah ini belum siap, app berjalan dalam **mod percuma**: tiada log masuk, dan semua ciri boleh digunakan.

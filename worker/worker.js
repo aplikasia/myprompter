@@ -1,0 +1,291 @@
+/**
+ * MyPrompter: pelayan bayaran Premium (Cloudflare Workers, pelan percuma).
+ *
+ * Laluan:
+ *   POST /create-bill  { plan: "monthly" | "yearly" }   (perlu log masuk)
+ *   POST /verify       { paymentId }                    (perlu log masuk)
+ *   POST /callback     dihantar oleh ToyyibPay selepas bayaran
+ *   GET  /             semakan kesihatan
+ *
+ * Tetapan (Settings > Variables and Secrets dalam Cloudflare):
+ *   SERVICE_ACCOUNT      (Secret)  isi penuh fail JSON service account Firebase
+ *   TOYYIBPAY_SECRET     (Secret)  User Secret Key ToyyibPay
+ *   TOYYIBPAY_CATEGORY   (Text)    Kod kategori ToyyibPay
+ *   TOYYIBPAY_BASE       (Text)    https://dev.toyyibpay.com (ujian) atau https://toyyibpay.com
+ *   APP_URL              (Text)    https://salehudin84-ctrl.github.io/mc-prompter/
+ *   ALLOWED_ORIGIN       (Text)    https://salehudin84-ctrl.github.io
+ *
+ * Premium hanya diberi selepas API getBillTransactions ToyyibPay mengesahkan
+ * bayaran berjaya dengan amaun yang betul. Harga dibaca dari Firestore, bukan dari app.
+ */
+
+const DEFAULT_PRICING = { premiumEnabled: false, monthly: 9.9, yearly: 79, yearlyEnabled: true, monthlyDays: 30, yearlyDays: 365 };
+
+export default {
+  async fetch(req, env) {
+    const origin = req.headers.get("Origin") || "";
+    const allowed = (env.ALLOWED_ORIGIN || "").split(",").map((s) => s.trim()).filter(Boolean);
+    const cors = {
+      "Access-Control-Allow-Origin": allowed.includes(origin) ? origin : allowed[0] || "*",
+      "Access-Control-Allow-Methods": "POST, OPTIONS",
+      "Access-Control-Allow-Headers": "Content-Type, Authorization",
+      "Vary": "Origin",
+    };
+    if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
+    const url = new URL(req.url);
+    const json = (data, status = 200) => new Response(JSON.stringify(data), { status, headers: { ...cors, "Content-Type": "application/json" } });
+
+    try {
+      if (req.method === "GET" && url.pathname === "/") return json({ ok: true, service: "MyPrompter pay" });
+
+      if (req.method === "POST" && url.pathname === "/callback") {
+        const form = await req.formData().catch(() => null);
+        const id = form && String(form.get("order_id") || "");
+        if (id && /^[A-Za-z0-9]{10,40}$/.test(id)) await settle(env, id);
+        return new Response("OK");
+      }
+
+      if (req.method === "POST" && (url.pathname === "/create-bill" || url.pathname === "/verify")) {
+        const user = await verifyIdToken(env, req.headers.get("Authorization"));
+        if (!user) return json({ error: "Sila log masuk semula." }, 401);
+        const body = await req.json().catch(() => ({}));
+        if (url.pathname === "/create-bill") return json(await createBill(env, user, body, url.origin));
+        const id = String(body.paymentId || "");
+        if (!/^[A-Za-z0-9]{10,40}$/.test(id)) return json({ error: "Rujukan bayaran tidak sah." }, 400);
+        const p = await fsGet(env, `payments/${id}`);
+        if (!p || p.data.uid !== user.uid) return json({ error: "Bayaran tidak dijumpai." }, 404);
+        return json(await settle(env, id));
+      }
+      return json({ error: "Tidak dijumpai" }, 404);
+    } catch (e) {
+      console.error(e && e.stack || e);
+      return json({ error: e && e.userMessage ? e.userMessage : "Ralat pelayan. Cuba lagi." }, e && e.status || 500);
+    }
+  },
+};
+
+const fail = (status, userMessage) => Object.assign(new Error(userMessage), { status, userMessage });
+
+/* ---------------- Bayaran ---------------- */
+
+async function createBill(env, user, body, selfOrigin) {
+  const plan = body.plan === "yearly" ? "yearly" : "monthly";
+  const ps = await fsGet(env, "settings/pricing");
+  const p = { ...DEFAULT_PRICING, ...(ps ? ps.data : {}) };
+  if (plan === "yearly" && !p.yearlyEnabled) throw fail(400, "Pelan tahunan tidak ditawarkan.");
+  const price = Math.round(Number(p[plan]) * 100) / 100;
+  if (!(price >= 1)) throw fail(400, "Harga belum ditetapkan oleh admin.");
+  const days = Math.max(1, Math.round(Number(plan === "yearly" ? p.yearlyDays : p.monthlyDays) || 30));
+
+  const prof = (await fsGet(env, `users/${user.uid}`))?.data || {};
+  const email = user.email || prof.email || "";
+  if (!email) throw fail(400, "Akaun anda tiada e-mel.");
+
+  const id = crypto.randomUUID().replace(/-/g, "").slice(0, 20);
+  await fsCommit(env, [{
+    update: { name: docName(env, `payments/${id}`), fields: enc({ uid: user.uid, email, plan, amount: price, days, status: "pending" }) },
+    updateTransforms: [{ fieldPath: "createdAt", setToServerValue: "REQUEST_TIME" }],
+    currentDocument: { exists: false },
+  }]);
+
+  const res = await toyyib(env, "createBill", {
+    userSecretKey: env.TOYYIBPAY_SECRET,
+    categoryCode: env.TOYYIBPAY_CATEGORY,
+    billName: "MyPrompter Premium",
+    billDescription: plan === "yearly" ? "Langganan tahunan MyPrompter" : "Langganan bulanan MyPrompter",
+    billPriceSetting: 1,
+    billPayorInfo: prof.phone ? 1 : 0,
+    billAmount: Math.round(price * 100),
+    billReturnUrl: env.APP_URL,
+    billCallbackUrl: `${selfOrigin}/callback`,
+    billExternalReferenceNo: id,
+    billTo: String(prof.name || "Pengguna MyPrompter").replace(/[^A-Za-z0-9 _]/g, "").slice(0, 60) || "Pengguna MyPrompter",
+    billEmail: email,
+    billPhone: prof.phone || "",
+    billPaymentChannel: 2,
+    billExpiryDays: 3,
+  });
+  const code = Array.isArray(res) && res[0] && res[0].BillCode;
+  if (!code) {
+    await fsPatch(env, `payments/${id}`, { status: "error", error: typeof res === "string" ? res.slice(0, 300) : JSON.stringify(res).slice(0, 300) });
+    throw fail(502, "Bil tidak dapat dibuat. Cuba lagi atau hubungi admin.");
+  }
+  await fsPatch(env, `payments/${id}`, { billCode: code });
+  return { url: `${env.TOYYIBPAY_BASE}/${code}`, paymentId: id };
+}
+
+/** Sahkan dengan ToyyibPay dan beri Premium. Selamat dipanggil berkali-kali. */
+async function settle(env, id) {
+  const snap = await fsGet(env, `payments/${id}`);
+  if (!snap) return { status: "missing" };
+  const pay = snap.data;
+  if (pay.status === "paid") return { status: "paid" };
+  if (!pay.billCode) return { status: pay.status };
+
+  const txs = await toyyib(env, "getBillTransactions", { billCode: pay.billCode, userSecretKey: env.TOYYIBPAY_SECRET });
+  const list = Array.isArray(txs) ? txs : [];
+  const ok = list.find((t) => String(t.billpaymentStatus) === "1" &&
+    (!t.billExternalReferenceNo || t.billExternalReferenceNo === id) &&
+    parseFloat(t.billpaymentAmount) + 0.001 >= Number(pay.amount));
+  if (!ok) {
+    const failed = list.length > 0 && list.every((t) => String(t.billpaymentStatus) === "3");
+    if (failed) await fsPatch(env, `payments/${id}`, { status: "failed" });
+    return { status: failed ? "failed" : "pending" };
+  }
+
+  const u = await fsGet(env, `users/${pay.uid}`);
+  const prev = u && u.data.premiumUntil instanceof Date ? u.data.premiumUntil.getTime() : 0;
+  const until = new Date(Math.max(Date.now(), prev) + Number(pay.days) * 86400000);
+  try {
+    await fsCommit(env, [
+      {
+        update: { name: docName(env, `payments/${id}`), fields: enc({ status: "paid", refNo: String(ok.billpaymentInvoiceNo || ""), channel: String(ok.billpaymentChannel || ""), premiumUntil: until }) },
+        updateMask: { fieldPaths: ["status", "refNo", "channel", "premiumUntil"] },
+        updateTransforms: [{ fieldPath: "paidAt", setToServerValue: "REQUEST_TIME" }],
+        currentDocument: { updateTime: snap.updateTime },
+      },
+      {
+        update: { name: docName(env, `users/${pay.uid}`), fields: enc({ premiumUntil: until, plan: pay.plan }) },
+        updateMask: { fieldPaths: ["premiumUntil", "plan"] },
+      },
+    ]);
+  } catch (e) {
+    if (e && e.precondition) return { status: "paid" }; // sudah diproses oleh panggilan lain
+    throw e;
+  }
+  return { status: "paid", premiumUntil: until.getTime() };
+}
+
+async function toyyib(env, endpoint, params) {
+  const body = new URLSearchParams();
+  for (const [k, v] of Object.entries(params)) body.set(k, String(v ?? ""));
+  const r = await fetch(`${env.TOYYIBPAY_BASE}/index.php/api/${endpoint}`, { method: "POST", body });
+  const text = await r.text();
+  try { return JSON.parse(text); } catch (e) { return text; }
+}
+
+/* ---------------- Token log masuk Firebase ---------------- */
+
+let jwksCache = { at: 0, keys: [] };
+async function verifyIdToken(env, header) {
+  const m = /^Bearer (.+)$/.exec(header || "");
+  if (!m) return null;
+  const parts = m[1].split(".");
+  if (parts.length !== 3) return null;
+  const head = JSON.parse(b64urlText(parts[0]));
+  const claims = JSON.parse(b64urlText(parts[1]));
+  const pid = sa(env).project_id;
+  const now = Math.floor(Date.now() / 1000);
+  if (head.alg !== "RS256" || claims.aud !== pid || claims.iss !== `https://securetoken.google.com/${pid}` ||
+      !(claims.exp > now) || !(claims.iat <= now + 300) || !claims.sub) return null;
+  if (Date.now() - jwksCache.at > 3600e3) {
+    const r = await fetch("https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com");
+    jwksCache = { at: Date.now(), keys: (await r.json()).keys || [] };
+  }
+  const jwk = jwksCache.keys.find((k) => k.kid === head.kid);
+  if (!jwk) return null;
+  const key = await crypto.subtle.importKey("jwk", jwk, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
+  const okSig = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", key, b64urlBytes(parts[2]), new TextEncoder().encode(`${parts[0]}.${parts[1]}`));
+  return okSig ? { uid: claims.sub, email: claims.email || "" } : null;
+}
+
+/* ---------------- Firestore REST (service account) ---------------- */
+
+let saCache = null;
+function sa(env) {
+  if (!saCache) saCache = JSON.parse(env.SERVICE_ACCOUNT);
+  return saCache;
+}
+let tokenCache = { token: "", exp: 0 };
+async function accessToken(env) {
+  if (tokenCache.token && Date.now() < tokenCache.exp - 60e3) return tokenCache.token;
+  const s = sa(env);
+  const now = Math.floor(Date.now() / 1000);
+  const head = b64urlJson({ alg: "RS256", typ: "JWT" });
+  const body = b64urlJson({ iss: s.client_email, scope: "https://www.googleapis.com/auth/datastore", aud: "https://oauth2.googleapis.com/token", iat: now, exp: now + 3600 });
+  const pem = s.private_key.replace(/-----[^-]+-----/g, "").replace(/\s+/g, "");
+  const key = await crypto.subtle.importKey("pkcs8", Uint8Array.from(atob(pem), (c) => c.charCodeAt(0)), { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
+  const sig = new Uint8Array(await crypto.subtle.sign("RSASSA-PKCS1-v1_5", key, new TextEncoder().encode(`${head}.${body}`)));
+  const jwt = `${head}.${body}.${b64urlFromBytes(sig)}`;
+  const r = await fetch("https://oauth2.googleapis.com/token", {
+    method: "POST",
+    headers: { "Content-Type": "application/x-www-form-urlencoded" },
+    body: new URLSearchParams({ grant_type: "urn:ietf:params:oauth:grant-type:jwt-bearer", assertion: jwt }),
+  });
+  const t = await r.json();
+  if (!t.access_token) throw new Error("Token Google gagal: " + JSON.stringify(t));
+  tokenCache = { token: t.access_token, exp: Date.now() + (t.expires_in || 3600) * 1000 };
+  return tokenCache.token;
+}
+const docsBase = (env) => `projects/${sa(env).project_id}/databases/(default)/documents`;
+const docName = (env, path) => `${docsBase(env)}/${path}`;
+
+async function fsGet(env, path) {
+  const r = await fetch(`https://firestore.googleapis.com/v1/${docName(env, path)}`, { headers: { Authorization: `Bearer ${await accessToken(env)}` } });
+  if (r.status === 404) return null;
+  const d = await r.json();
+  if (!r.ok) throw new Error("Firestore get: " + JSON.stringify(d));
+  return { data: dec(d.fields || {}), updateTime: d.updateTime };
+}
+async function fsPatch(env, path, obj) {
+  const mask = Object.keys(obj).map((k) => `updateMask.fieldPaths=${encodeURIComponent(k)}`).join("&");
+  const r = await fetch(`https://firestore.googleapis.com/v1/${docName(env, path)}?${mask}`, {
+    method: "PATCH",
+    headers: { Authorization: `Bearer ${await accessToken(env)}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ fields: enc(obj) }),
+  });
+  if (!r.ok) throw new Error("Firestore patch: " + (await r.text()));
+}
+async function fsCommit(env, writes) {
+  const r = await fetch(`https://firestore.googleapis.com/v1/${docsBase(env)}:commit`, {
+    method: "POST",
+    headers: { Authorization: `Bearer ${await accessToken(env)}`, "Content-Type": "application/json" },
+    body: JSON.stringify({ writes }),
+  });
+  if (!r.ok) {
+    const t = await r.text();
+    const err = new Error("Firestore commit: " + t);
+    if (/FAILED_PRECONDITION|ALREADY_EXISTS/.test(t)) err.precondition = true;
+    throw err;
+  }
+}
+
+function enc(obj) {
+  const f = {};
+  for (const [k, v] of Object.entries(obj)) f[k] = encVal(v);
+  return f;
+}
+function encVal(v) {
+  if (v instanceof Date) return { timestampValue: v.toISOString() };
+  if (typeof v === "boolean") return { booleanValue: v };
+  if (typeof v === "number") return Number.isInteger(v) ? { integerValue: String(v) } : { doubleValue: v };
+  if (v === null || v === undefined) return { nullValue: null };
+  return { stringValue: String(v) };
+}
+function dec(fields) {
+  const o = {};
+  for (const [k, v] of Object.entries(fields)) {
+    if ("stringValue" in v) o[k] = v.stringValue;
+    else if ("integerValue" in v) o[k] = Number(v.integerValue);
+    else if ("doubleValue" in v) o[k] = v.doubleValue;
+    else if ("booleanValue" in v) o[k] = v.booleanValue;
+    else if ("timestampValue" in v) o[k] = new Date(v.timestampValue);
+    else o[k] = null;
+  }
+  return o;
+}
+
+/* ---------------- base64url ---------------- */
+function b64urlBytes(s) {
+  s = s.replace(/-/g, "+").replace(/_/g, "/");
+  while (s.length % 4) s += "=";
+  return Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+}
+const b64urlText = (s) => new TextDecoder().decode(b64urlBytes(s));
+function b64urlFromBytes(bytes) {
+  let bin = "";
+  for (const b of bytes) bin += String.fromCharCode(b);
+  return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+const b64urlJson = (o) => b64urlFromBytes(new TextEncoder().encode(JSON.stringify(o)));
+
