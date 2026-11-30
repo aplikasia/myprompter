@@ -1,17 +1,15 @@
 /*
- * Tetapan MyPrompter.
- * Isi nilai firebase dari Firebase Console > Project settings > Your apps > Web app > Config.
- * Selagi nilai bermula dengan ISI_, app berjalan dalam mod percuma (tiada log masuk, semua ciri dibuka).
- * Nilai ini selamat untuk didedahkan; keselamatan dijaga oleh firestore.rules dan Cloud Functions.
+ * Tetapan MyPrompter: sambungan Firebase projek myprompter-c8014.
+ * Nilai ini selamat didedahkan; keselamatan dijaga oleh firestore.rules dan Cloud Functions.
  */
 window.MP_CONFIG = {
   region: "asia-southeast1",
   firebase: {
-    apiKey: "ISI_API_KEY",
-    authDomain: "ISI_PROJECT_ID.firebaseapp.com",
-    projectId: "ISI_PROJECT_ID",
-    storageBucket: "ISI_PROJECT_ID.appspot.com",
-    messagingSenderId: "ISI_SENDER_ID",
-    appId: "ISI_APP_ID"
+    apiKey: "AIzaSyATHIpc7uhxe46_tsZJs8luXwHaLls85uo",
+    authDomain: "myprompter-c8014.firebaseapp.com",
+    projectId: "myprompter-c8014",
+    storageBucket: "myprompter-c8014.firebasestorage.app",
+    messagingSenderId: "26084315373",
+    appId: "1:26084315373:web:ec5c99df8de92e5780bce4"
   }
 };

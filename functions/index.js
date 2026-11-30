@@ -25,7 +25,7 @@ const TP_CATEGORY = defineString("TOYYIBPAY_CATEGORY");
 const TP_BASE = defineString("TOYYIBPAY_BASE", { default: "https://dev.toyyibpay.com" });
 const APP_URL = defineString("APP_URL");
 
-const DEFAULT_PRICING = { premiumEnabled: true, monthly: 9.9, yearly: 79, yearlyEnabled: true, monthlyDays: 30, yearlyDays: 365 };
+const DEFAULT_PRICING = { premiumEnabled: false, monthly: 9.9, yearly: 79, yearlyEnabled: true, monthlyDays: 30, yearlyDays: 365 };
 
 async function getPricing() {
   const d = await db.doc("settings/pricing").get();

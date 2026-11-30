@@ -790,7 +790,7 @@ $('mic').onclick=e=>{e.stopPropagation();if(voiceOn){vStop();return}if(!isPremiu
 const CFG=window.MP_CONFIG||null;
 const LIVE=!!(CFG&&CFG.firebase&&CFG.firebase.apiKey&&!/ISI_/.test(CFG.firebase.apiKey));
 let FB=null,user=null,profile=null,profUnsub=null,authReady=false,accTab='login',accMsg='',plan='monthly',payBusy=false;
-let pricing={premiumEnabled:true,monthly:9.9,yearly:79,yearlyEnabled:true,monthlyDays:30,yearlyDays:365};
+let pricing={premiumEnabled:false,monthly:9.9,yearly:79,yearlyEnabled:true,monthlyDays:30,yearlyDays:365};
 const rm=n=>'RM'+Number(n).toFixed(2).replace(/\.00$/,'');
 function isPremium(){if(!LIVE)return true;if(!pricing.premiumEnabled)return true;const t=profile&&profile.premiumUntil;return !!(t&&t.toMillis&&t.toMillis()>Date.now())}
 function premUntil(){const t=profile&&profile.premiumUntil;return t&&t.toDate?t.toDate():null}

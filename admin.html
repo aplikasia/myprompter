@@ -129,7 +129,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rm=n=>'RM'+Number(n||0).toFixed(2);
 const CFG=window.MP_CONFIG;
-const DEF={premiumEnabled:true,monthly:9.9,yearly:79,yearlyEnabled:true,monthlyDays:30,yearlyDays:365};
+const DEF={premiumEnabled:false,monthly:9.9,yearly:79,yearlyEnabled:true,monthlyDays:30,yearlyDays:365};
 let FB=null,P={...DEF};
 function msg(id,t,ok){const m=$(id);m.textContent=t;m.className='msg '+(ok?'ok':'bad')}
 function loadJS(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
