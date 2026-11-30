@@ -306,6 +306,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 .loc{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 8px;border-radius:999px;font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
 .loc svg.i{width:12px;height:12px}
 .loc.dev{background:rgba(255,255,255,.07);color:#c9d0ea}
+.loc.ex{background:rgba(246,200,95,.14);color:var(--gold)}
 .loc.cl{background:rgba(91,124,255,.16);color:#a9bcff}
 .card.cloudonly .tile{background:rgba(91,124,255,.12);color:#a9bcff;border-color:rgba(91,124,255,.3)}
 .btn.dang{background:rgba(255,93,108,.14);border:1px solid rgba(255,93,108,.45);color:#ff9aa4}.btn.dang[hidden]{display:none}
@@ -663,7 +664,10 @@ Majlis diteruskan dengan bacaan doa selamat oleh Ustaz Hakim.
 Hadirin dijemput menjamu selera. Hidangan telah tersedia di meja bufet.
 Terima kasih sekali lagi atas kehadiran semua. Selamat menjamu selera!`,t:Date.now()};
 
-let scripts=store.get('mcp.scripts',null);if(!scripts||!scripts.length){scripts=[SAMPLE];store.set('mcp.scripts',scripts)}
+let scripts=store.get('mcp.scripts',null)||[];
+/* contoh skrip kini dari awan sahaja: buang salinan peranti yang belum diubah */
+{const n=scripts.length;scripts=scripts.filter(x=>!(x.id==='contoh'&&x.body===SAMPLE.body&&x.title===SAMPLE.title));if(scripts.length!==n||!store.get('mcp.scripts',null))store.set('mcp.scripts',scripts)}
+const sampleShown=()=>!store.get('mcp.hideSample',false)&&!scripts.some(x=>x.id==='contoh');
 const DEF={theme:0,font:'Arial',size:32,lh:1.55,mg:24,align:'left',mark:'42',mirror:'0',count:'1',speed:4,kar:'1',vlang:'ms-MY'};
 let S=Object.assign({},DEF,store.get('mcp.set2',{}));if(!S.kar)S.kar='1';if(!THEMES[S.theme])S.theme=0;
 let cur=null;
@@ -678,14 +682,16 @@ function renderList(){
   const L=$('list'),cl=(window.mpCloud&&mpCloud())||[];
   const items=scripts.map(x=>({k:x.id,s:x,dev:true,cl:cl.some(c=>c.sid===x.id)}));
   cl.forEach(c=>{if(!scripts.some(x=>x.id===c.sid))items.push({k:'c:'+c.slot,s:{id:c.sid,title:c.title||'',body:c.body||'',t:+c.t||0},dev:false,cl:true})});
+  if(sampleShown()&&!cl.some(c=>c.sid==='contoh'))items.push({k:'x:contoh',s:Object.assign({},SAMPLE,{t:0}),dev:false,cl:true,ex:true});
   $('cnt').textContent=items.length+' skrip';
   if(!items.length){L.innerHTML='<div class="empty">Belum ada skrip.<br>Tekan <b>Cipta skrip baharu</b> untuk bermula.</div>';return}
   const ini=t=>{const w=(t||'').replace(/[^\p{L}\p{N} ]/gu,' ').split(/\s+/).filter(x=>x&&!/^(majlis|dan|&|the|of|hari)$/i.test(x));return ((w[0]||'S')[0]+((w[1]||'')[0]||'')).toUpperCase()};
-  L.innerHTML=items.sort((a,b)=>b.s.t-a.s.t).map(({k,s,dev,cl})=>{const n=(s.body.match(/^\s*#/gm)||[]).length,w=words(s.body);
-    const loc=(dev?`<span class="loc dev">${ic('phone')}Peranti</span>`:'')+(cl?`<span class="loc cl">${ic('cloud')}Awan</span>`:'');
-    return `<div class="card${dev?'':' cloudonly'}"><span class="tile" aria-hidden="true">${esc(ini(s.title))}</span><button class="t" data-e="${esc(k)}" aria-label="Sunting ${esc(s.title||'skrip')}"><h3>${esc(s.title||'Tanpa tajuk')}</h3><div class="meta">${n} segmen · ~${mins(w)} min · ${esc(fmtD(s.t)).replace(/ /g,'&nbsp;')}</div><div class="locs">${loc}</div></button><button class="sb" data-e="${esc(k)}" aria-label="Sunting">${ic('edit')}</button><button class="pbtn" data-r="${esc(k)}" aria-label="Baca">${ic('play')}</button></div>`}).join('');
+  L.innerHTML=items.sort((a,b)=>b.s.t-a.s.t).map(({k,s,dev,cl,ex})=>{const n=(s.body.match(/^\s*#/gm)||[]).length,w=words(s.body);
+    const loc=(dev?`<span class="loc dev">${ic('phone')}Peranti</span>`:'')+(cl?`<span class="loc cl">${ic('cloud')}Awan</span>`:'')+(ex?'<span class="loc ex">Contoh</span>':'');
+    return `<div class="card${dev?'':' cloudonly'}"><span class="tile" aria-hidden="true">${esc(ini(s.title))}</span><button class="t" data-e="${esc(k)}" aria-label="Sunting ${esc(s.title||'skrip')}"><h3>${esc(s.title||'Tanpa tajuk')}</h3><div class="meta">${n} segmen · ~${mins(w)} min${ex?'':' · '+esc(fmtD(s.t)).replace(/ /g,'&nbsp;')}</div><div class="locs">${loc}</div></button><button class="sb" data-e="${esc(k)}" aria-label="Sunting">${ic('edit')}</button><button class="pbtn" data-r="${esc(k)}" aria-label="Baca">${ic('play')}</button></div>`}).join('');
 }
 function listGet(k,forEdit){
+  if(k==='x:contoh'){return Object.assign({},SAMPLE)}
   if(!k.startsWith('c:'))return scripts.find(s=>s.id===k);
   const c=((window.mpCloud&&mpCloud())||[]).find(x=>'c:'+x.slot===k);if(!c)return null;
   if(forEdit&&window.mpCloudDl){mpCloudDl(c);toast('Skrip disalin dari awan ke peranti');return scripts.find(s=>s.id===c.sid)}
@@ -698,7 +704,7 @@ function openEdit(s){cur=s||null;$('edH').textContent=s?'Sunting skrip':'Skrip b
 function saveEdit(){
   const title=$('edT').value.trim()||'Tanpa tajuk',body=$('edS').value;
   if(!body.trim()){toast('Tulis skrip dahulu');$('edS').focus();return null}
-  if(cur){cur.title=title;cur.body=body;cur.t=Date.now()}else{cur={id:'s'+Date.now(),title,body,t:Date.now()};scripts.push(cur)}
+  if(cur){cur.title=title;cur.body=body;cur.t=Date.now();if(!scripts.includes(cur))scripts.push(cur)}else{cur={id:'s'+Date.now(),title,body,t:Date.now()};scripts.push(cur)}
   store.set('mcp.scripts',scripts);renderList();return cur;
 }
 function ins(pre,post,ph){const a=$('edS'),s=a.selectionStart,e=a.selectionEnd,v=a.value,sel=v.slice(s,e)||ph;const nl=pre.startsWith('#')&&s>0&&v[s-1]!=='\n'?'\n':'';const t=nl+pre+sel+post;a.value=v.slice(0,s)+t+v.slice(e);a.focus();a.selectionStart=s+nl+pre.length;a.selectionEnd=a.selectionStart+sel.length;wc()}
@@ -707,7 +713,7 @@ $('edS').oninput=wc;
 $('newB').onclick=()=>{$('upErr').textContent='';openSheet('shNew')};
 $('qAI').onclick=()=>{$('upErr').textContent='';openSheet('shNew');$('oAI').click()};
 $('qUp').onclick=()=>{$('upErr').textContent='';openSheet('shNew');$('oUp').click()};
-$('qVid').onclick=()=>{const L=scripts.slice().sort((a,b)=>b.t-a.t)[0];if(!L){toast('Cipta skrip dahulu, kemudian rakam video.');return}openRead(L);setTimeout(()=>$('camB').click(),350)};
+$('qVid').onclick=()=>{const L=scripts.slice().sort((a,b)=>b.t-a.t)[0]||(sampleShown()?Object.assign({},SAMPLE):null);if(!L){toast('Cipta skrip dahulu, kemudian rakam video.');return}openRead(L);setTimeout(()=>$('camB').click(),350)};
 $('edBack').onclick=()=>{renderList();show('vList')};
 $('edSave').onclick=()=>{if(saveEdit())toast('Skrip disimpan')};
 $('edRead').onclick=()=>{const s=saveEdit();if(s)openRead(s)};
@@ -717,8 +723,9 @@ $('edDel').onclick=()=>{if(!cur)return;
   $('dlMsg').textContent=inCl&&onDev?'Skrip ini ada di peranti dan dalam awan. Pilih dari mana untuk dipadam.':inCl?'Skrip ini ada dalam awan sahaja.':'Skrip ini akan dipadam dari peranti ini. Tindakan ini tidak boleh dibatalkan.';
   $('dlDev').hidden=!onDev;$('dlBoth').hidden=!inCl;$('dlDev').textContent=inCl?'Padam dari peranti sahaja':'Padam skrip';
   $('dlBoth').textContent=onDev?'Padam dari peranti dan awan':'Padam dari awan';
+  if(!onDev&&!inCl){$('dlMsg').textContent='Ini skrip contoh dan tidak disimpan dalam peranti anda. Sembunyikan dari senarai?';$('dlDev').hidden=false;$('dlDev').textContent='Sembunyikan contoh'}
   openSheet('shDel')};
-function delLocal(){const id=cur.id;scripts=scripts.filter(s=>s.id!==id);store.set('mcp.scripts',scripts)}
+function delLocal(){const id=cur.id;if(id==='contoh')store.set('mcp.hideSample',true);scripts=scripts.filter(s=>s.id!==id);store.set('mcp.scripts',scripts)}
 $('dlDev').onclick=()=>{delLocal();closeSheets();renderList();show('vList');toast('Skrip dipadam dari peranti')};
 $('dlBoth').onclick=async()=>{const id=cur.id;delLocal();closeSheets();show('vList');
   try{if(window.mpCloudDel)await mpCloudDel(id);toast('Skrip dipadam')}catch(e){toast('Dipadam dari peranti, tetapi tidak dapat dipadam dari awan. Cuba lagi.')}renderList()};
