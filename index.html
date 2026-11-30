@@ -308,6 +308,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 .loc.dev{background:rgba(255,255,255,.07);color:#c9d0ea}
 .loc.cl{background:rgba(91,124,255,.16);color:#a9bcff}
 .card.cloudonly .tile{background:rgba(91,124,255,.12);color:#a9bcff;border-color:rgba(91,124,255,.3)}
+.btn.dang{background:rgba(255,93,108,.14);border:1px solid rgba(255,93,108,.45);color:#ff9aa4}.btn.dang[hidden]{display:none}
 .shr{display:flex;align-items:center;gap:10px}
 .cldb{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:999px;background:var(--s2);border:1px solid var(--ln2);font-size:12px;font-weight:700;color:var(--ink)}
 .cldb[hidden]{display:none}.cldb svg.i{width:16px;height:16px;color:var(--gold)}
@@ -579,6 +580,15 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
   <button class="btn g" id="vSave" style="width:100%;margin-top:14px"><span data-i="dl"></span>Simpan video</button>
   <div class="row2"><button class="btn o" id="vShare"><span data-i="share"></span>Kongsi</button><button class="btn o" id="vAgain"><span data-i="refresh"></span>Rakam semula</button></div>
 </div>
+<div class="sheet" id="shDel" role="dialog" aria-label="Padam skrip">
+  <div class="grab"></div>
+  <div class="shh"><h2 style="flex:1">PADAM SKRIP</h2><button class="ib" data-close aria-label="Tutup" data-i="x"></button></div>
+  <p style="margin:6px 0 0;font-weight:800;font-size:16px" id="dlT"></p>
+  <p class="hint" id="dlMsg" style="margin-top:6px"></p>
+  <button class="btn dang" id="dlDev" style="width:100%;margin-top:16px">Padam skrip</button>
+  <button class="btn dang" id="dlBoth" style="width:100%;margin-top:10px">Padam dari peranti dan awan</button>
+  <button class="btn o" id="dlNo" style="width:100%;margin-top:10px">Batal</button>
+</div>
 <div class="sheet" id="shCloud" role="dialog" aria-label="Simpanan awan">
   <div class="grab"></div>
   <div class="shh"><h2 style="flex:1">SIMPANAN AWAN</h2><button class="ib" data-close aria-label="Tutup" data-i="x"></button></div>
@@ -701,7 +711,18 @@ $('qVid').onclick=()=>{const L=scripts.slice().sort((a,b)=>b.t-a.t)[0];if(!L){to
 $('edBack').onclick=()=>{renderList();show('vList')};
 $('edSave').onclick=()=>{if(saveEdit())toast('Skrip disimpan')};
 $('edRead').onclick=()=>{const s=saveEdit();if(s)openRead(s)};
-let delArm=0;$('edDel').onclick=()=>{if(!cur)return;if(Date.now()-delArm>2500){delArm=Date.now();toast('Tekan sekali lagi untuk padam');return}scripts=scripts.filter(s=>s!==cur);store.set('mcp.scripts',scripts);renderList();show('vList');toast('Skrip dipadam')};
+$('edDel').onclick=()=>{if(!cur)return;
+  const inCl=!!(window.mpCloud&&mpCloud().some(c=>c.sid===cur.id)),onDev=scripts.includes(cur);
+  $('dlT').textContent=cur.title||'Tanpa tajuk';
+  $('dlMsg').textContent=inCl&&onDev?'Skrip ini ada di peranti dan dalam awan. Pilih dari mana untuk dipadam.':inCl?'Skrip ini ada dalam awan sahaja.':'Skrip ini akan dipadam dari peranti ini. Tindakan ini tidak boleh dibatalkan.';
+  $('dlDev').hidden=!onDev;$('dlBoth').hidden=!inCl;$('dlDev').textContent=inCl?'Padam dari peranti sahaja':'Padam skrip';
+  $('dlBoth').textContent=onDev?'Padam dari peranti dan awan':'Padam dari awan';
+  openSheet('shDel')};
+function delLocal(){const id=cur.id;scripts=scripts.filter(s=>s.id!==id);store.set('mcp.scripts',scripts)}
+$('dlDev').onclick=()=>{delLocal();closeSheets();renderList();show('vList');toast('Skrip dipadam dari peranti')};
+$('dlBoth').onclick=async()=>{const id=cur.id;delLocal();closeSheets();show('vList');
+  try{if(window.mpCloudDel)await mpCloudDel(id);toast('Skrip dipadam')}catch(e){toast('Dipadam dari peranti, tetapi tidak dapat dipadam dari awan. Cuba lagi.')}renderList()};
+$('dlNo').onclick=closeSheets;
 
 /* reader */
 const tx=$('tx'),vw=$('vw'),mk=$('mk');
@@ -1258,7 +1279,7 @@ function cloudWatch(){
   if(!user)return;
   cloudUnsub=cloudCol().onSnapshot(q=>{cloud=q.docs.map(d=>Object.assign({slot:d.id},d.data({serverTimestamps:'estimate'}))).sort((a,b)=>(+a.slot)-(+b.slot));cloudUI();if($('shCloud').classList.contains('on'))cloudRender()},()=>{});
 }
-window.mpCloud=()=>cloud;window.mpCloudDl=c=>{cloudToDevice(c,false);renderList()};
+window.mpCloud=()=>cloud;window.mpCloudDel=async sid=>{const c=cloud.find(x=>x.sid===sid);if(c)await cloudCol().doc(c.slot).delete()};window.mpCloudDl=c=>{cloudToDevice(c,false);renderList()};
 function cloudUI(){renderList();$('cloudB').hidden=!LIVE;$('edCloud').hidden=!LIVE;$('cloudN').textContent=`Awan ${user?cloud.length:0}/${CLOUD_MAX}`}
 function onDevice(c){return scripts.find(x=>x.id===c.sid)}
 function openCloud(pending){
