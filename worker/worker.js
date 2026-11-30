@@ -40,8 +40,13 @@ export default {
 
       if (req.method === "POST" && url.pathname === "/callback") {
         const form = await req.formData().catch(() => null);
-        const id = form && String(form.get("order_id") || "");
-        if (id && /^[A-Za-z0-9]{10,40}$/.test(id)) await settle(env, id);
+        if (!form) return new Response("Bad request", { status: 400 });
+        const id = String(form.get("order_id") || "");
+        const status = String(form.get("status") || form.get("status_id") || "");
+        const expected = md5(`${env.TOYYIBPAY_SECRET}${status}${id}${String(form.get("refno") || "")}ok`);
+        // Tolak panggilan palsu sebelum menyentuh pangkalan data
+        if (String(form.get("hash") || "").toLowerCase() !== expected) return new Response("Invalid hash", { status: 400 });
+        if (status === "1" && /^[A-Za-z0-9]{10,40}$/.test(id)) await settle(env, id);
         return new Response("OK");
       }
 
@@ -58,7 +63,7 @@ export default {
       }
       return json({ error: "Tidak dijumpai" }, 404);
     } catch (e) {
-      console.error(e && e.stack || e);
+      if (!(e && e.userMessage)) console.error(e && e.stack || e);
       return json({ error: e && e.userMessage ? e.userMessage : "Ralat pelayan. Cuba lagi." }, e && e.status || 500);
     }
   },
@@ -78,6 +83,9 @@ async function createBill(env, user, body, selfOrigin) {
   const days = Math.max(1, Math.round(Number(plan === "yearly" ? p.yearlyDays : p.monthlyDays) || 30));
 
   const prof = (await fsGet(env, `users/${user.uid}`))?.data || {};
+  // Had kadar: satu bil setiap 20 saat bagi setiap pengguna
+  if (prof.lastBillAt instanceof Date && Date.now() - prof.lastBillAt.getTime() < 20000) throw fail(429, "Tunggu sebentar sebelum cuba lagi.");
+  await fsPatch(env, `users/${user.uid}`, { lastBillAt: new Date() });
   const email = user.email || prof.email || "";
   if (!email) throw fail(400, "Akaun anda tiada e-mel.");
 
@@ -177,8 +185,8 @@ async function verifyIdToken(env, header) {
   const pid = sa(env).project_id;
   const now = Math.floor(Date.now() / 1000);
   if (head.alg !== "RS256" || claims.aud !== pid || claims.iss !== `https://securetoken.google.com/${pid}` ||
-      !(claims.exp > now) || !(claims.iat <= now + 300) || !claims.sub) return null;
-  if (Date.now() - jwksCache.at > 3600e3) {
+      !(claims.exp > now) || !(claims.iat <= now + 300) || typeof claims.sub !== "string" || !claims.sub || claims.sub.length > 128) return null;
+  if (Date.now() - jwksCache.at > 3600e3 || (!jwksCache.keys.some((k) => k.kid === head.kid) && Date.now() - jwksCache.at > 60e3)) {
     const r = await fetch("https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com");
     jwksCache = { at: Date.now(), keys: (await r.json()).keys || [] };
   }
@@ -289,3 +297,30 @@ function b64urlFromBytes(bytes) {
 }
 const b64urlJson = (o) => b64urlFromBytes(new TextEncoder().encode(JSON.stringify(o)));
 
+/* ---------------- MD5 (untuk semakan hash ToyyibPay) ---------------- */
+function md5(str) {
+  const b = new TextEncoder().encode(str);
+  const n = ((b.length + 8) >>> 6) + 1, x = new Uint32Array(n * 16);
+  for (let i = 0; i < b.length; i++) x[i >> 2] |= b[i] << ((i % 4) * 8);
+  x[b.length >> 2] |= 0x80 << ((b.length % 4) * 8);
+  x[n * 16 - 2] = b.length * 8;
+  const K = [], S = [7, 12, 17, 22, 5, 9, 14, 20, 4, 11, 16, 23, 6, 10, 15, 21];
+  for (let i = 0; i < 64; i++) K[i] = Math.floor(Math.abs(Math.sin(i + 1)) * 2 ** 32) >>> 0;
+  let a0 = 0x67452301, b0 = 0xefcdab89, c0 = 0x98badcfe, d0 = 0x10325476;
+  for (let o = 0; o < x.length; o += 16) {
+    let A = a0, B = b0, C = c0, D = d0;
+    for (let i = 0; i < 64; i++) {
+      let F, g;
+      if (i < 16) { F = (B & C) | (~B & D); g = i; }
+      else if (i < 32) { F = (D & B) | (~D & C); g = (5 * i + 1) % 16; }
+      else if (i < 48) { F = B ^ C ^ D; g = (3 * i + 5) % 16; }
+      else { F = C ^ (B | ~D); g = (7 * i) % 16; }
+      const s = S[(i >> 4) * 4 + (i % 4)];
+      const t = (A + F + K[i] + x[o + g]) >>> 0;
+      A = D; D = C; C = B;
+      B = (B + ((t << s) | (t >>> (32 - s)))) >>> 0;
+    }
+    a0 = (a0 + A) >>> 0; b0 = (b0 + B) >>> 0; c0 = (c0 + C) >>> 0; d0 = (d0 + D) >>> 0;
+  }
+  return [a0, b0, c0, d0].map((v) => [0, 8, 16, 24].map((s) => ((v >>> s) & 255).toString(16).padStart(2, "0")).join("")).join("");
+}

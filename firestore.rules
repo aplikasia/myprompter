@@ -3,11 +3,16 @@ service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
     function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+    function validProfile(d) {
+      return (!('name' in d) || (d.name is string && d.name.size() <= 80))
+        && (!('phone' in d) || (d.phone is string && d.phone.size() <= 16))
+        && (!('email' in d) || (d.email is string && d.email.size() <= 120));
+    }
 
     // Harga langganan: semua boleh baca, hanya admin boleh ubah
     match /settings/{doc} {
       allow read: if true;
-      allow write: if isAdmin();
+      allow write: if isAdmin() && doc == 'pricing';
     }
 
     // Senarai admin: tambah secara manual di Firebase Console
@@ -19,10 +24,15 @@ service cloud.firestore {
     // Profil pengguna: pengguna tidak boleh ubah status premium sendiri
     match /users/{uid} {
       allow read: if signedIn() && (request.auth.uid == uid || isAdmin());
+      // E-mel profil mesti sama dengan e-mel akaun log masuk, dan saiz medan dihadkan
       allow create: if signedIn() && request.auth.uid == uid
-        && request.resource.data.keys().hasOnly(['name', 'phone', 'email', 'createdAt']);
+        && request.resource.data.keys().hasOnly(['name', 'phone', 'email', 'createdAt'])
+        && validProfile(request.resource.data)
+        && request.resource.data.email.lower() == request.auth.token.email.lower();
+      // Pengguna hanya boleh ubah nama dan telefon; status Premium dan e-mel dikunci
       allow update: if isAdmin() || (signedIn() && request.auth.uid == uid
-        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['premiumUntil', 'plan', 'grantedBy']));
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'phone'])
+        && validProfile(request.resource.data));
       allow delete: if false;
     }
 
