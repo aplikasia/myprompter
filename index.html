@@ -302,6 +302,18 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 .list{margin-bottom:18px}
 .promo{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px 16px;border-radius:18px;margin-bottom:18px;background:linear-gradient(135deg,rgba(246,200,95,.16),rgba(226,165,43,.06));border:1px solid rgba(246,200,95,.3)}
 .promo[hidden]{display:none}
+.shr{display:flex;align-items:center;gap:10px}
+.cldb{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border-radius:999px;background:var(--s2);border:1px solid var(--ln2);font-size:12px;font-weight:700;color:var(--ink)}
+.cldb[hidden]{display:none}.cldb svg.i{width:16px;height:16px;color:var(--gold)}
+.cbar{height:8px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden;margin:10px 0 4px}.cbar i{display:block;height:100%;background:linear-gradient(90deg,var(--gold),var(--gold2));border-radius:4px}
+.crow{display:flex;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;background:var(--s2);border:1px solid var(--ln);margin-top:10px}
+.crow .tx{flex:1;min-width:0}.crow b{display:block;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crow small{display:block;font-size:12.5px;color:var(--mut)}
+.crow .cb{height:36px;padding:0 12px;border-radius:11px;font-size:13px;font-weight:700;background:var(--s3);border:1px solid var(--ln2);flex:none;color:var(--ink)}
+.crow .cb.g{background:linear-gradient(145deg,var(--gold),var(--gold2));color:#271a00;border:0}
+.crow .cb.x{width:36px;padding:0;display:grid;place-items:center;color:var(--mut)}.crow .cb.x svg.i{width:16px;height:16px}
+.cempty{border:1px dashed var(--ln2);border-radius:16px;padding:14px;margin-top:10px;color:var(--mut);font-size:13px;text-align:center}
+#edCloud[hidden]{display:none}
 .trial[hidden]{display:none}.trial{margin-top:4px}
 .promo .pc{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:linear-gradient(145deg,var(--gold),var(--gold2));color:#271a00;flex:none}
 .promo .pc svg.i{width:20px;height:20px}
@@ -373,7 +385,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
       <button class="qb" id="qUp"><span class="qi" data-i="upload"></span><b>Muat naik</b><small>Word, PDF</small></button>
       <button class="qb" id="qVid"><span class="qi" data-i="video"></span><b>Mod video</b><small>Rakam</small></button>
     </div>
-    <div class="sh"><h2>Skrip saya</h2><span id="cnt"></span></div>
+    <div class="sh"><h2>Skrip saya</h2><span class="shr"><span id="cnt"></span><button class="cldb" id="cloudB" hidden><span data-i="cloud"></span><span id="cloudN">Awan 0/5</span></button></span></div>
     <div class="list" id="list"></div>
     <button class="promo" id="promo" hidden><span class="pc" data-i="crown"></span><span class="pt"><b>MyPrompter Premium</b><small id="promoS">Sunting di skrin, ikut suara dan mod video</small></span><span class="pg">Lihat</span></button>
     <footer class="ft"><a href="terma.html" target="_blank" rel="noopener">Terma dan Syarat</a><span>·</span><button id="ftHelp">Bantuan</button><span>·</span><span>© 2026 MyPrompter</span></footer>
@@ -385,6 +397,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
     <div class="top">
       <button class="ib" id="edBack" aria-label="Kembali" data-i="back"></button>
       <div class="brand"><b id="edH">Skrip baharu</b><span>Simpan dalam peranti ini</span></div>
+      <button class="ib" id="edCloud" aria-label="Simpan ke awan" data-i="cloudup" hidden></button>
       <button class="ib" id="edDel" aria-label="Padam skrip" data-i="trash"></button>
     </div>
     <label class="f" for="edT">TAJUK MAJLIS</label>
@@ -560,6 +573,11 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
   <button class="btn g" id="vSave" style="width:100%;margin-top:14px"><span data-i="dl"></span>Simpan video</button>
   <div class="row2"><button class="btn o" id="vShare"><span data-i="share"></span>Kongsi</button><button class="btn o" id="vAgain"><span data-i="refresh"></span>Rakam semula</button></div>
 </div>
+<div class="sheet" id="shCloud" role="dialog" aria-label="Simpanan awan">
+  <div class="grab"></div>
+  <div class="shh"><h2 style="flex:1">SIMPANAN AWAN</h2><button class="ib" data-close aria-label="Tutup" data-i="x"></button></div>
+  <div id="cloudBody"></div>
+</div>
 <div class="sheet" id="shTk" role="dialog" aria-label="Bantuan">
   <div class="grab"></div>
   <div class="shh"><button class="ib sm" id="tkBk" aria-label="Kembali" data-i="back" hidden></button><h2 id="tkH" style="flex:1">Bantuan</h2><button class="ib" data-close aria-label="Tutup" data-i="x"></button></div>
@@ -594,7 +612,7 @@ kbd:'M2 8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zM6 10v.
 copy:'M8 10a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2zM16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2',
 refresh:'M20 11A8.1 8.1 0 0 0 4.5 9M4 5v4h4M4 13a8.1 8.1 0 0 0 15.5 2M20 19v-4h-4',
 play:'M7 4.8v14.4a1 1 0 0 0 1.5.86l12-7.2a1 1 0 0 0 0-1.72l-12-7.2A1 1 0 0 0 7 4.8z',pause:'M6 5h4v14H6zM14 5h4v14h-4z',
-video:'M3 7a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM16 10l5-3v10l-5-3z',flip:'M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM9 12.5a3 3 0 0 1 5.2-2M15 12.5a3 3 0 0 1-5.2 2M14.5 9v1.6h-1.6M9.5 16v-1.6h1.6',dl:'M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2M7 11l5 5l5-5M12 4v12',share:'M6 12a2.5 2.5 0 1 0 0 .01M18 6a2.5 2.5 0 1 0 0 .01M18 18a2.5 2.5 0 1 0 0 .01M8.2 10.9l7.6-3.8M8.2 13.1l7.6 3.8',chat:'M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4zM8 9h8M8 13h5',send:'M10 14L21 3M21 3l-6.5 18a.55.55 0 0 1-1 0L10 14l-7-3.5a.55.55 0 0 1 0-1z',prev:'M20 5v14L9 12zM5 5v14',next:'M4 5v14l11-7zM19 5v14'};
+video:'M3 7a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM16 10l5-3v10l-5-3z',flip:'M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM9 12.5a3 3 0 0 1 5.2-2M15 12.5a3 3 0 0 1-5.2 2M14.5 9v1.6h-1.6M9.5 16v-1.6h1.6',dl:'M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2M7 11l5 5l5-5M12 4v12',share:'M6 12a2.5 2.5 0 1 0 0 .01M18 6a2.5 2.5 0 1 0 0 .01M18 18a2.5 2.5 0 1 0 0 .01M8.2 10.9l7.6-3.8M8.2 13.1l7.6 3.8',cloud:'M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 9.6a4.2 4.2 0 0 1-.7 8.4z',cloudup:'M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 9.6a4.2 4.2 0 0 1-.7 8.4zM12 16v-5M9.6 13.2L12 10.8l2.4 2.4',chat:'M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4zM8 9h8M8 13h5',send:'M10 14L21 3M21 3l-6.5 18a.55.55 0 0 1-1 0L10 14l-7-3.5a.55.55 0 0 1 0-1z',prev:'M20 5v14L9 12zM5 5v14',next:'M4 5v14l11-7zM19 5v14'};
 const FILL={play:1,pause:1};
 const ic=(n,f)=>`<svg class="i${f||FILL[n]?' f':''}" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
 document.querySelectorAll('[data-i]').forEach(e=>e.insertAdjacentHTML('afterbegin',ic(e.dataset.i)));
@@ -1133,7 +1151,7 @@ async function fbInit(){
   FB.auth.onAuthStateChanged(u=>{
     user=u;authReady=true;if(profUnsub){profUnsub();profUnsub=null}profile=null;
     if(u){profUnsub=FB.db.doc('users/'+u.uid).onSnapshot(d=>{profile=d.exists?d.data({serverTimestamps:'estimate'}):null;renderAcc();renderTrial();updLock();checkTerms()},()=>{})}
-    renderAcc();updLock();handleReturn();tkWatch();
+    renderAcc();updLock();handleReturn();tkWatch();cloudWatch();
   });
   try{const r=await FB.auth.getRedirectResult();if(r&&r.user)await ensureProfile(r.user)}catch(e){}
 }
@@ -1216,6 +1234,69 @@ let termsV='2026-11-30';
 const termsFields=()=>({termsVersion:termsV,termsAcceptedAt:firebase.firestore.FieldValue.serverTimestamp()});
 function openAcc(msg){accMsg=msg||'';renderAcc();openSheet('shAcc')}
 $('accB').onclick=()=>openAcc();
+/* ---------- Simpanan awan: maksimum 5 skrip bagi setiap akaun ---------- */
+const CLOUD_MAX=5;let cloud=[],cloudUnsub=null,cloudPend=null;
+const cloudCol=()=>FB.db.collection('users/'+user.uid+'/cloud');
+function cloudWatch(){
+  if(cloudUnsub){cloudUnsub();cloudUnsub=null}cloud=[];cloudUI();
+  if(!user)return;
+  cloudUnsub=cloudCol().onSnapshot(q=>{cloud=q.docs.map(d=>Object.assign({slot:d.id},d.data({serverTimestamps:'estimate'}))).sort((a,b)=>(+a.slot)-(+b.slot));cloudUI();if($('shCloud').classList.contains('on'))cloudRender()},()=>{});
+}
+function cloudUI(){$('cloudB').hidden=!LIVE;$('edCloud').hidden=!LIVE;$('cloudN').textContent=`Awan ${user?cloud.length:0}/${CLOUD_MAX}`}
+function onDevice(c){return scripts.find(x=>x.id===c.sid)}
+function openCloud(pending){
+  if(!LIVE)return;
+  if(authReady&&!user){openAcc('Log masuk untuk menyimpan skrip dalam akaun (sehingga 5 skrip).');return}
+  cloudPend=pending||null;cloudRender();openSheet('shCloud');
+}
+$('cloudB').onclick=()=>openCloud();
+$('edCloud').onclick=()=>{const sc=saveEdit();if(sc)cloudSave(sc)};
+function cloudRender(){
+  const B=$('cloudBody'),n=cloud.length,full=n>=CLOUD_MAX,P=cloudPend;
+  const when=c=>{const t=c.savedAt&&c.savedAt.toDate?c.savedAt.toDate():null;return t?t.toLocaleDateString('ms-MY',{day:'numeric',month:'short',year:'numeric'}):''};
+  let h=P?`<p class="tip" style="margin-top:4px">Simpanan awan penuh (${CLOUD_MAX}/${CLOUD_MAX}). Pilih satu skrip untuk diganti dengan <b>${esc(P.title||'Tanpa tajuk')}</b>. Skrip yang diganti akan disalin ke peranti ini dahulu jika belum ada.</p>`
+    :`<p class="hint" style="margin-top:4px">Skrip anda disimpan dalam peranti ini. Anda boleh simpan sehingga ${CLOUD_MAX} skrip dalam akaun sebagai sandaran, dan muat turunnya ke peranti lain.</p>`;
+  h+=`<div class="cbar" aria-hidden="true"><i style="width:${n/CLOUD_MAX*100}%"></i></div><small class="hint" style="margin:0">${n} daripada ${CLOUD_MAX} slot digunakan</small>`;
+  h+=cloud.length?cloud.map(c=>{const d=onDevice(c);
+    return `<div class="crow"><div class="tx"><b>${esc(c.title||'Tanpa tajuk')}</b><small>Disimpan ${esc(when(c))} · ${d?'Ada di peranti ini':'Belum ada di peranti ini'}</small></div>
+      ${P?`<button class="cb g" data-rep="${esc(c.slot)}">Ganti</button>`:`<button class="cb" data-dl="${esc(c.slot)}">${d?'Kemas kini':'Muat turun'}</button><button class="cb x" data-del="${esc(c.slot)}" aria-label="Padam dari awan">${ic('trash')}</button>`}</div>`}).join('')
+    :'<div class="cempty">Belum ada skrip dalam awan. Buka skrip, kemudian tekan ikon awan di atas untuk menyimpannya.</div>';
+  if(!P&&cloud.length)h+=`<button class="btn o" id="cAll" style="width:100%;margin-top:14px">${ic('dl')}Muat turun semua ke peranti</button>`;
+  if(P)h+=`<button class="lnk" id="cCancel" style="display:block;margin:14px auto 0">Batal</button>`;
+  B.innerHTML=h;
+  B.querySelectorAll('[data-dl]').forEach(b=>b.onclick=()=>{const c=cloud.find(x=>x.slot===b.dataset.dl);if(cloudToDevice(c,true)){renderList();cloudRender();toast('Skrip dimuat turun ke peranti')}});
+  B.querySelectorAll('[data-del]').forEach(b=>b.onclick=async()=>{const c=cloud.find(x=>x.slot===b.dataset.del);
+    if(!confirm(onDevice(c)?'Padam skrip ini dari awan? Salinan di peranti ini kekal.':'Skrip ini belum ada di peranti ini. Padam juga dari awan? Ia tidak boleh dipulihkan.'))return;
+    try{await cloudCol().doc(c.slot).delete();toast('Dipadam dari awan')}catch(e){toast('Tidak berjaya. Cuba lagi.')}});
+  B.querySelectorAll('[data-rep]').forEach(b=>b.onclick=async()=>{const c=cloud.find(x=>x.slot===b.dataset.rep);
+    if(!onDevice(c)){cloudToDevice(c,false);renderList()}
+    await cloudWrite(c.slot,P);cloudPend=null;closeSheets()});
+  const a=$('cAll');if(a)a.onclick=()=>{let k=0;cloud.forEach(c=>{if(cloudToDevice(c,false))k++});renderList();cloudRender();toast(k?`${k} skrip dimuat turun ke peranti`:'Semua skrip sudah ada di peranti')};
+  const x=$('cCancel');if(x)x.onclick=()=>{cloudPend=null;closeSheets()};
+}
+function cloudToDevice(c,ask){
+  const l=onDevice(c),t=+c.t||Date.now();
+  if(l){if(l.body===c.body&&l.title===c.title)return false;
+    if(ask&&(+l.t||0)>t&&!confirm('Skrip di peranti ini lebih baharu daripada salinan awan. Gantikan dengan salinan awan?'))return false;
+    l.title=c.title||'';l.body=c.body||'';l.t=t}
+  else scripts.push({id:c.sid,title:c.title||'',body:c.body||'',t});
+  store.set('mcp.scripts',scripts);return true;
+}
+async function cloudWrite(slot,sc){
+  try{await cloudCol().doc(slot).set({sid:sc.id,title:String(sc.title||'').slice(0,200),body:String(sc.body||''),t:+sc.t||Date.now(),savedAt:firebase.firestore.FieldValue.serverTimestamp()});
+    toast('Skrip disimpan dalam awan')}
+  catch(e){toast('Tidak dapat simpan ke awan. Semak sambungan internet.')}
+}
+function cloudSave(sc){
+  if(!LIVE)return;
+  if(!user){openAcc('Log masuk untuk menyimpan skrip dalam akaun (sehingga 5 skrip).');return}
+  if((sc.body||'').length>300000){toast('Skrip terlalu panjang untuk disimpan dalam awan.');return}
+  const ex=cloud.find(c=>c.sid===sc.id);
+  if(ex){cloudWrite(ex.slot,sc);return}
+  const used=new Set(cloud.map(c=>c.slot));const free=['1','2','3','4','5'].find(k=>!used.has(k));
+  if(free){cloudWrite(free,sc);return}
+  openCloud(sc);
+}
 $('ftHelp').onclick=()=>{if(LIVE)openTk();else toast('Bantuan tersedia selepas akaun disambungkan.')};
 $('promo').onclick=()=>openPay();
 /* ---------- Tiket bantuan ---------- */

@@ -77,6 +77,17 @@ service cloud.firestore {
         allow update, delete: if false;
       }
     }
+    // Simpanan awan: maksimum 5 skrip (slot 1 hingga 5), hanya pemilik
+    match /users/{uid}/cloud/{slot} {
+      allow read, delete: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid
+        && slot in ['1', '2', '3', '4', '5']
+        && request.resource.data.keys().hasOnly(['sid', 'title', 'body', 't', 'savedAt'])
+        && request.resource.data.sid is string && request.resource.data.sid.size() <= 60
+        && request.resource.data.title is string && request.resource.data.title.size() <= 200
+        && request.resource.data.body is string && request.resource.data.body.size() <= 300000
+        && request.resource.data.t is number && request.resource.data.savedAt == request.time;
+    }
     match /payments/{id} {
       allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
       allow write: if false;
