@@ -667,7 +667,7 @@ Terima kasih sekali lagi atas kehadiran semua. Selamat menjamu selera!`,t:Date.n
 let scripts=store.get('mcp.scripts',null)||[];
 /* contoh skrip kini dari awan sahaja: buang salinan peranti yang belum diubah */
 {const n=scripts.length;scripts=scripts.filter(x=>!(x.id==='contoh'&&x.body===SAMPLE.body&&x.title===SAMPLE.title));if(scripts.length!==n||!store.get('mcp.scripts',null))store.set('mcp.scripts',scripts)}
-const sampleShown=()=>!store.get('mcp.hideSample',false)&&!scripts.some(x=>x.id==='contoh');
+const sampleShown=()=>!store.get('mcp.hideSample',false)&&!scripts.some(x=>x.id==='contoh')&&!!(window.mpSampleOK&&mpSampleOK());
 const DEF={theme:0,font:'Arial',size:32,lh:1.55,mg:24,align:'left',mark:'42',mirror:'0',count:'1',speed:4,kar:'1',vlang:'ms-MY'};
 let S=Object.assign({},DEF,store.get('mcp.set2',{}));if(!S.kar)S.kar='1';if(!THEMES[S.theme])S.theme=0;
 let cur=null;
@@ -723,9 +723,9 @@ $('edDel').onclick=()=>{if(!cur)return;
   $('dlMsg').textContent=inCl&&onDev?'Skrip ini ada di peranti dan dalam awan. Pilih dari mana untuk dipadam.':inCl?'Skrip ini ada dalam awan sahaja.':'Skrip ini akan dipadam dari peranti ini. Tindakan ini tidak boleh dibatalkan.';
   $('dlDev').hidden=!onDev;$('dlBoth').hidden=!inCl;$('dlDev').textContent=inCl?'Padam dari peranti sahaja':'Padam skrip';
   $('dlBoth').textContent=onDev?'Padam dari peranti dan awan':'Padam dari awan';
-  if(!onDev&&!inCl){$('dlMsg').textContent='Ini skrip contoh dan tidak disimpan dalam peranti anda. Sembunyikan dari senarai?';$('dlDev').hidden=false;$('dlDev').textContent='Sembunyikan contoh'}
+  if(!onDev&&!inCl){$('dlMsg').textContent='Ini skrip contoh. Selepas dipadam, ia tidak akan dipaparkan lagi.';$('dlDev').hidden=false;$('dlDev').textContent='Padam contoh'}
   openSheet('shDel')};
-function delLocal(){const id=cur.id;if(id==='contoh')store.set('mcp.hideSample',true);scripts=scripts.filter(s=>s.id!==id);store.set('mcp.scripts',scripts)}
+function delLocal(){const id=cur.id;if(id==='contoh'){store.set('mcp.hideSample',true);if(window.mpHideSample)mpHideSample()}scripts=scripts.filter(s=>s.id!==id);store.set('mcp.scripts',scripts)}
 $('dlDev').onclick=()=>{delLocal();closeSheets();renderList();show('vList');toast('Skrip dipadam dari peranti')};
 $('dlBoth').onclick=async()=>{const id=cur.id;delLocal();closeSheets();show('vList');
   try{if(window.mpCloudDel)await mpCloudDel(id);toast('Skrip dipadam')}catch(e){toast('Dipadam dari peranti, tetapi tidak dapat dipadam dari awan. Cuba lagi.')}renderList()};
@@ -1194,7 +1194,7 @@ async function fbInit(){
   FB.db.doc('settings/pricing').onSnapshot(d=>{if(d.exists)pricing=Object.assign(pricing,d.data());renderPay();renderTrial();updLock();renderAcc()},()=>{});
   FB.auth.onAuthStateChanged(u=>{
     user=u;authReady=true;if(profUnsub){profUnsub();profUnsub=null}profile=null;
-    if(u){profUnsub=FB.db.doc('users/'+u.uid).onSnapshot(d=>{profile=d.exists?d.data({serverTimestamps:'estimate'}):null;renderAcc();renderTrial();updLock();checkTerms()},()=>{})}
+    if(u){profUnsub=FB.db.doc('users/'+u.uid).onSnapshot(d=>{profile=d.exists?d.data({serverTimestamps:'estimate'}):null;renderAcc();renderList();renderTrial();updLock();checkTerms()},()=>{})}
     renderAcc();updLock();handleReturn();tkWatch();cloudWatch();
   });
   try{const r=await FB.auth.getRedirectResult();if(r&&r.user)await ensureProfile(r.user)}catch(e){}
@@ -1286,6 +1286,7 @@ function cloudWatch(){
   if(!user)return;
   cloudUnsub=cloudCol().onSnapshot(q=>{cloud=q.docs.map(d=>Object.assign({slot:d.id},d.data({serverTimestamps:'estimate'}))).sort((a,b)=>(+a.slot)-(+b.slot));cloudUI();if($('shCloud').classList.contains('on'))cloudRender()},()=>{});
 }
+window.mpSampleOK=()=>!LIVE||!!(user&&profile&&!profile.sampleHidden);window.mpHideSample=()=>{if(user)FB.db.doc('users/'+user.uid).update({sampleHidden:true}).catch(()=>{})};
 window.mpCloud=()=>cloud;window.mpCloudDel=async sid=>{const c=cloud.find(x=>x.sid===sid);if(c)await cloudCol().doc(c.slot).delete()};window.mpCloudDl=c=>{cloudToDevice(c,false);renderList()};
 function cloudUI(){renderList();$('cloudB').hidden=!LIVE;$('edCloud').hidden=!LIVE;$('cloudN').textContent=`Awan ${user?cloud.length:0}/${CLOUD_MAX}`}
 function onDevice(c){return scripts.find(x=>x.id===c.sid)}

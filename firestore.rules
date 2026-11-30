@@ -8,7 +8,8 @@ service cloud.firestore {
         && (!('phone' in d) || (d.phone is string && d.phone.size() <= 16))
         && (!('email' in d) || (d.email is string && d.email.size() <= 120))
         && (!('termsVersion' in d) || (d.termsVersion is string && d.termsVersion.size() <= 20))
-        && (!('termsAcceptedAt' in d) || d.termsAcceptedAt is timestamp);
+        && (!('termsAcceptedAt' in d) || d.termsAcceptedAt is timestamp)
+        && (!('sampleHidden' in d) || d.sampleHidden is bool);
     }
 
     // Harga langganan dan Terma: semua boleh baca, hanya admin boleh ubah
@@ -35,7 +36,7 @@ service cloud.firestore {
         && request.resource.data.email.lower() == request.auth.token.email.lower();
       // Pengguna hanya boleh ubah nama, telefon dan persetujuan terma; status Premium dan e-mel dikunci
       allow update: if isAdmin() || (signedIn() && request.auth.uid == uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'phone', 'termsVersion', 'termsAcceptedAt', 'trialStart'])
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'phone', 'termsVersion', 'termsAcceptedAt', 'trialStart', 'sampleHidden'])
         && validProfile(request.resource.data)
         && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['trialStart'])
             || (!('trialStart' in resource.data) && request.resource.data.trialStart == request.time)));
