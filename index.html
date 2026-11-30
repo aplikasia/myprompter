@@ -231,7 +231,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 #rd.cam .vw{z-index:2;-webkit-mask-image:linear-gradient(transparent 64px,#000 108px,#000 62%,transparent 86%);mask-image:linear-gradient(transparent 64px,#000 108px,#000 62%,transparent 86%)}
 #rd.cam #tx{text-shadow:0 2px 3px rgba(0,0,0,.9),0 0 14px rgba(0,0,0,.55)}
 #rd.cam #tx.kar p.on .w.c{text-shadow:none}
-#rd.cam #prev,#rd.cam #next,#rd.cam #rdEdit,#rd.cam .clk,#rd.cam #segB{display:none}
+#rd.cam #mic,#rd.cam #prev,#rd.cam #next,#rd.cam #rdEdit,#rd.cam .clk,#rd.cam #segB{display:none}
 #rd.cam #recT{margin:0 auto}
 #shVid .row2 .btn{padding:0 12px;white-space:nowrap}
 #rd.cam #recT{display:inline-flex}#rd.cam #camFlip{display:grid}#rd.cam #recB{display:grid}
@@ -693,7 +693,7 @@ $('cGo').onclick=async()=>{
 };
 async function camEnter(){
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){toast('Telefon atau pelayar ini tidak menyokong rakaman video.');return}
-  camOn=true;$('rd').classList.add('cam');applyStyle();camLayout();
+  if(voiceOn)vStop();camOn=true;$('rd').classList.add('cam');applyStyle();camLayout();
   if(!await camStart())camExit();
 }
 async function camStart(){
@@ -1014,7 +1014,7 @@ function vStop(){
   vWords.forEach(w=>w.el.classList.remove('s','c'));tx.querySelectorAll('p.on').forEach(p=>p.classList.remove('on'));
   wake(false);upd();
 }
-$('mic').onclick=e=>{e.stopPropagation();if(voiceOn){vStop();return}if(vadOn){vadStop();return}if(!isPremium()){pause();openPay();return}if(camOn){vadStart();return}vStart()};
+$('mic').onclick=e=>{e.stopPropagation();if(voiceOn){vStop();return}if(vadOn){vadStop();return}if(!isPremium()){pause();openPay();return}vStart()};
 
 /* ---------- akaun dan premium (Firebase + ToyyibPay) ---------- */
 const CFG=window.MP_CONFIG||null;
