@@ -654,14 +654,14 @@ function jumpSeg(d){const m=markY()+y;const hs=ps.filter(p=>p.dataset.s!==undefi
 function openRead(s){if(!s)return;cur=s;parse(s.body);y=0;el=0;tick();$('rd').classList.add('on');document.body.style.overflow='hidden';setPlayIcon();requestAnimationFrame(applyStyle)}
 function closeRead(){if(camRec&&camRec.state!=='inactive'){if(!confirm('Hentikan rakaman dan keluar?'))return;recStop()}camExit(true);if(editing)exitEdit(false);pause();$('rd').classList.remove('on');document.body.style.overflow='';closeSheets();renderList()}
 
-$('play').onclick=e=>{e.stopPropagation();toggle()};$('rdBack').onclick=closeRead;
+$('play').onclick=e=>{e.stopPropagation();if(typeof vadOn!=='undefined'&&vadOn)vadStop();toggle()};$('rdBack').onclick=closeRead;
 $('next').onclick=()=>jumpSeg(1);$('prev').onclick=()=>jumpSeg(-1);
 $('fast').onclick=()=>{S.speed=Math.min(10,S.speed+1);applyStyle()};$('slow').onclick=()=>{S.speed=Math.max(1,S.speed-1);applyStyle()};
 let ty=null,ty0=0,drag=false;
 vw.addEventListener('touchstart',e=>{ty=e.touches[0].clientY;ty0=y;drag=false},{passive:true});
 vw.addEventListener('touchmove',e=>{if(ty===null||editing)return;const d=ty-e.touches[0].clientY;if(Math.abs(d)>8){drag=true;y=ty0+d;upd()}},{passive:true});
 vw.addEventListener('touchend',()=>{ty=null;if(voiceOn&&drag)vBuild()});
-vw.addEventListener('click',()=>{if(editing)return;if(drag){drag=false;return}if(voiceOn){vStop();toast('Ikut suara dihentikan');return}toggle()});
+vw.addEventListener('click',()=>{if(editing)return;if(drag){drag=false;return}if(vadOn){vadStop();toast('Ikut suara dihentikan');return}if(voiceOn){vStop();toast('Ikut suara dihentikan');return}toggle()});
 vw.addEventListener('wheel',e=>{if(editing)return;e.preventDefault();y+=e.deltaY;upd()},{passive:false});
 document.addEventListener('keydown',e=>{if(!$('rd').classList.contains('on')||editing)return;const k=e.key;
   if(k===' '||k==='Enter'){e.preventDefault();toggle()}else if(k==='ArrowDown'){e.preventDefault();y+=S.size*1.5;upd()}else if(k==='ArrowUp'){e.preventDefault();y-=S.size*1.5;upd()}
@@ -709,7 +709,7 @@ async function camStart(){
   camV.srcObject=camStream;try{await camV.play()}catch(e){}
   return true;
 }
-function camRelease(){if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}camV.srcObject=null}
+function camRelease(){vadStop();if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}camV.srcObject=null}
 function camExit(quiet){
   if(!camOn)return;camRelease();camOn=false;$('rd').classList.remove('cam','recing','recpause');
   if(camCdT){clearInterval(camCdT);camCdT=null;$('cd').classList.remove('on')}
@@ -739,9 +739,9 @@ function recStart(){
   camSec=0;$('recTx').textContent='00:00';$('rd').classList.add('recing');$('rd').classList.remove('recpause');$('recB').setAttribute('aria-label','Henti rakaman');
   camTick=setInterval(()=>{if(camRec&&camRec.state==='recording'){camSec++;$('recTx').textContent=fmtT(camSec);if(camSec>=1800){toast('Had 30 minit dicapai. Rakaman dihentikan.');recStop()}}},1000);
   wake(true);
-  if(!voiceOn&&!run){const c=S.count;S.count='0';play();S.count=c}
+  if(!voiceOn&&!vadOn&&!run){const c=S.count;S.count='0';play();S.count=c}
 }
-function recStop(){if(camRec&&camRec.state!=='inactive')camRec.stop();clearInterval(camTick);camTick=null;camDrawOn=false;$('rd').classList.remove('recing','recpause');$('recB').setAttribute('aria-label','Mula rakam');pause()}
+function recStop(){vadStop();if(camRec&&camRec.state!=='inactive')camRec.stop();clearInterval(camTick);camTick=null;camDrawOn=false;$('rd').classList.remove('recing','recpause');$('recB').setAttribute('aria-label','Mula rakam');pause()}
 function recDone(){
   const type=(camMime||camRec.mimeType||'video/webm').split(';')[0];
   camBlob=new Blob(camChunks,{type});camChunks=[];camRec=null;
@@ -760,7 +760,7 @@ $('recB').onclick=e=>{
   camCdT=setInterval(()=>{n--;if(n<=0){clearInterval(camCdT);camCdT=null;$('cd').classList.remove('on');recStart()}else{$('cdn').textContent=n;const c=$('cdn');c.style.animation='none';void c.offsetWidth;c.style.animation=''}},900);
 };
 $('recT').onclick=e=>{e.stopPropagation();if(!camRec)return;
-  if(camRec.state==='recording'){camRec.pause();$('rd').classList.add('recpause');pause();toast('Rakaman dijeda')}
+  if(camRec.state==='recording'){camRec.pause();$('rd').classList.add('recpause');vadStop();pause();toast('Rakaman dijeda')}
   else if(camRec.state==='paused'){camRec.resume();$('rd').classList.remove('recpause');toast('Rakaman disambung')}};
 const vName=()=>{const d=new Date(),p=n=>String(n).padStart(2,'0');return `MyPrompter-${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}-${p(d.getHours())}${p(d.getMinutes())}.${camBlob&&camBlob.type.includes('mp4')?'mp4':'webm'}`};
 $('vSave').onclick=()=>{if(!camBlob)return;const a=document.createElement('a');a.href=camUrl;a.download=vName();document.body.appendChild(a);a.click();a.remove();camSaved=true;toast('Video dimuat turun. Semak folder Muat Turun atau galeri.')};
@@ -768,6 +768,39 @@ $('vShare').onclick=async()=>{if(!camBlob)return;const f=new File([camBlob],vNam
   if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f],title:cur?cur.title:'MyPrompter'});camSaved=true}catch(e){}}
   else toast('Kongsi tidak disokong di sini. Tekan Simpan video dahulu.')};
 $('vAgain').onclick=()=>{closeSheets();$('vOut').pause();y=0;el=0;tick();upd()};
+/* Ikut suara dalam mod video: kesan bila anda bercakap menggunakan mikrofon rakaman yang sama */
+let vadOn=false,vadCtx=null,vadAn=null,vadSrc=null,vadRaf=0,vadFloor=0.01,vadLast=0,vadSpk=false,vadBuf=null,vadT=0;
+function vadStart(){
+  const tr=camStream&&camStream.getAudioTracks()[0];
+  if(!tr){toast('Mikrofon tidak tersedia. Benarkan akses mikrofon.');return}
+  try{vadCtx=vadCtx||new (window.AudioContext||window.webkitAudioContext)();vadCtx.resume();
+    vadSrc=vadCtx.createMediaStreamSource(new MediaStream([tr]));vadAn=vadCtx.createAnalyser();vadAn.fftSize=1024;vadSrc.connect(vadAn);vadBuf=new Float32Array(vadAn.fftSize)}
+  catch(e){toast('Ikut suara tidak disokong di peranti ini.');return}
+  if(run||cdT)pause();
+  vadOn=true;vadSpk=false;vadLast=0;vadFloor=0.01;$('mic').classList.add('live');$('spdN').style.display='none';$('vTxt').style.display='';vadLbl();
+  toast('Mula bercakap. Skrip bergerak bila anda bercakap, dan berhenti bila anda diam.');
+  vadLoop();
+}
+function vadLbl(){$('vTxt').innerHTML='IKUT SUARA · <b>'+(vadSpk?'BERCAKAP':'MENUNGGU SUARA')+'</b>'}
+function vadLoop(){
+  if(!vadOn)return;
+  vadAn.getFloatTimeDomainData(vadBuf);let sum=0;for(let i=0;i<vadBuf.length;i++)sum+=vadBuf[i]*vadBuf[i];
+  const rms=Math.sqrt(sum/vadBuf.length),now=performance.now();
+  vadFloor=rms<vadFloor?vadFloor*0.9+rms*0.1:vadFloor*0.998+rms*0.002;
+  const thr=Math.max(0.012,vadFloor*2.6);
+  if(rms>thr)vadLast=now;
+  const spk=now-vadLast<700;
+  if(spk!==vadSpk){vadSpk=spk;vadLbl();
+    if(spk){if(!run){const c=S.count;S.count='0';run=false;play();S.count=c}}
+    else if(run){run=false;setPlayIcon()}}
+  vadRaf=requestAnimationFrame(vadLoop);
+}
+function vadStop(){
+  if(!vadOn)return;vadOn=false;cancelAnimationFrame(vadRaf);
+  try{vadSrc&&vadSrc.disconnect()}catch(e){}vadSrc=null;vadAn=null;
+  if(run){run=false;setPlayIcon()}
+  $('mic').classList.remove('live');$('spdN').style.display='';$('vTxt').style.display='none';$('vTxt').innerHTML='IKUT SUARA · <b>MENDENGAR</b>';
+}
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&camRec&&camRec.state==='recording'){recStop();toast('Rakaman dihentikan kerana aplikasi ditutup.')}});
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&run){lock=null;wake(true)}});
 window.addEventListener('resize',()=>{if($('rd').classList.contains('on')){applyStyle();if(camOn)camLayout()}});
@@ -981,7 +1014,7 @@ function vStop(){
   vWords.forEach(w=>w.el.classList.remove('s','c'));tx.querySelectorAll('p.on').forEach(p=>p.classList.remove('on'));
   wake(false);upd();
 }
-$('mic').onclick=e=>{e.stopPropagation();if(voiceOn){vStop();return}if(!isPremium()){pause();openPay();return}vStart()};
+$('mic').onclick=e=>{e.stopPropagation();if(voiceOn){vStop();return}if(vadOn){vadStop();return}if(!isPremium()){pause();openPay();return}if(camOn){vadStart();return}vStart()};
 
 /* ---------- akaun dan premium (Firebase + ToyyibPay) ---------- */
 const CFG=window.MP_CONFIG||null;
