@@ -37,7 +37,7 @@ svg.f{fill:currentColor;stroke:none}
 .wrap{max-width:760px;margin:0 auto;padding:0 max(5vw,18px)}
 .top{display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top) + 18px) 0 18px}
 .logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,var(--pri),var(--pri2));display:grid;place-items:center;box-shadow:0 8px 24px rgba(91,124,255,.4),inset 0 1px 0 rgba(255,255,255,.3)}
-.lk{flex:1;display:flex;align-items:center;gap:11px;min-width:0}.lk svg{flex:none}.lk b{display:block;font-family:Manrope,var(--ui);font-weight:800;font-size:21px;letter-spacing:-.02em;line-height:1.1}.lk b i{font-style:normal;color:var(--gold)}.lk small{display:block;font-size:12px;color:var(--mut);margin-top:2px}
+.lk{flex:1;display:flex;align-items:center;gap:11px;min-width:0}.lk svg{flex:none}.lk b{display:block;font-family:Manrope,var(--ui);font-weight:800;font-size:21px;letter-spacing:-.02em;line-height:1.1}.lk b i{font-style:normal;color:var(--gold)}.lk small{display:block;font-size:12px;color:var(--mut);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.lk>span{min-width:0}
 .brand{flex:1;line-height:1.1}.brand b{display:block;font-size:19px;font-weight:800;letter-spacing:-.01em}.brand span{font-size:12px;color:var(--mut)}
 .pro{font-size:11px;font-weight:800;letter-spacing:.08em;color:#2a1c00;background:linear-gradient(145deg,var(--gold),var(--gold2));padding:3px 8px;border-radius:6px;margin-left:6px;vertical-align:2px}
 .ib{width:44px;height:44px;border-radius:14px;background:var(--s2);border:1px solid var(--ln);display:grid;place-items:center;color:var(--ink);transition:background .15s,transform .1s}
@@ -54,14 +54,19 @@ svg.f{fill:currentColor;stroke:none}
 .btn:hover{filter:brightness(1.07)}
 :focus-visible{outline:2px solid var(--gold);outline-offset:3px}
 .sh{display:flex;align-items:baseline;justify-content:space-between;margin:0 0 12px}.sh h2{font-size:17px;margin:0;font-weight:700}.sh span{font-size:13px;color:var(--mut)}
-.list{display:grid;gap:12px;padding-bottom:60px}
-.card{display:flex;align-items:center;gap:14px;padding:14px 14px 14px 16px;border-radius:20px;background:linear-gradient(180deg,var(--s1),rgba(14,21,48,.7));border:1px solid var(--ln);transition:border-color .15s,transform .1s}
-.card:hover{border-color:var(--ln2)}
-.tile{width:48px;height:48px;border-radius:15px;background:rgba(91,124,255,.14);color:#9fb3ff;display:grid;place-items:center;flex:none;border:1px solid rgba(91,124,255,.25)}
-.card .t{flex:1;cursor:pointer}.card h3{margin:0 0 4px;font-size:16px;font-weight:700;line-height:1.3}
-.meta{display:flex;gap:12px;font-size:12.5px;color:var(--mut);flex-wrap:wrap}.meta span{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.meta svg.i{width:14px;height:14px}
-.pbtn{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,var(--gold),var(--gold2));color:#271a00;box-shadow:0 6px 18px rgba(226,165,43,.35);flex:none}
-.pbtn svg.i{width:20px;height:20px;margin-left:2px}
+.list{display:flex;flex-direction:column;margin-bottom:60px;border-radius:18px;background:var(--s1);border:1px solid var(--ln);overflow:hidden}
+.card{display:flex;align-items:center;gap:12px;padding:12px 12px 12px 14px;border-top:1px solid var(--ln);min-height:64px}
+.card:first-child{border-top:0}
+.card:hover{background:rgba(255,255,255,.025)}
+.tile{width:40px;height:40px;border-radius:12px;background:rgba(246,200,95,.1);color:var(--gold);display:grid;place-items:center;flex:none;font-weight:800;font-size:13.5px;letter-spacing:.02em;border:1px solid rgba(246,200,95,.22)}
+.card .t{flex:1;min-width:0;cursor:pointer;background:none;border:0;padding:0;text-align:left;color:inherit}
+.card h3{margin:0;font-size:15px;font-weight:700;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta{font-size:12.5px;color:var(--mut);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .sb{width:34px;height:38px;border-radius:12px;display:grid;place-items:center;color:var(--mut);flex:none}
+.card .sb:hover{background:var(--s2);color:var(--ink)}
+.card .sb svg.i{width:18px;height:18px}
+.pbtn{width:38px;height:38px;padding:0;line-height:0;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,var(--gold),var(--gold2));color:#271a00;flex:none}
+.pbtn svg.i{width:15px;height:15px;margin-left:2px;display:block;fill:#271a00;stroke:none}
 .empty{text-align:center;padding:48px 18px;color:var(--mut);border:1px dashed var(--ln2);border-radius:20px}
 .f{display:block;font-size:12.5px;font-weight:600;color:var(--mut);margin:18px 0 8px;letter-spacing:.02em}
 .inp,textarea{width:100%;border:1px solid var(--ln2);background:var(--s1);border-radius:16px;padding:14px 16px;font-size:16px;transition:border-color .15s,box-shadow .15s}
@@ -464,8 +469,9 @@ function fmtD(t){try{return new Date(t).toLocaleDateString('ms-MY',{day:'numeric
 function renderList(){
   const L=$('list');$('cnt').textContent=scripts.length+' skrip';
   if(!scripts.length){L.innerHTML='<div class="empty">Belum ada skrip.<br>Tekan <b>Cipta skrip baharu</b> untuk bermula.</div>';return}
+  const ini=t=>{const w=(t||'').replace(/[^\p{L}\p{N} ]/gu,' ').split(/\s+/).filter(x=>x&&!/^(majlis|dan|&|the|of|hari)$/i.test(x));return ((w[0]||'S')[0]+((w[1]||'')[0]||'')).toUpperCase()};
   L.innerHTML=scripts.slice().sort((a,b)=>b.t-a.t).map(s=>{const n=(s.body.match(/^\s*#/gm)||[]).length,w=words(s.body);
-    return `<div class="card"><div class="tile">${ic('file')}</div><div class="t" data-e="${esc(s.id)}"><h3>${esc(s.title||'Tanpa tajuk')}</h3><div class="meta"><span>${ic('layers')}${n} segmen</span><span>${ic('clock')}~${mins(w)} min</span><span>${esc(fmtD(s.t))}</span></div></div><button class="ib" data-e="${esc(s.id)}" aria-label="Sunting">${ic('edit')}</button><button class="pbtn" data-r="${esc(s.id)}" aria-label="Baca">${ic('play')}</button></div>`}).join('');
+    return `<div class="card"><span class="tile" aria-hidden="true">${esc(ini(s.title))}</span><button class="t" data-e="${esc(s.id)}" aria-label="Sunting ${esc(s.title||'skrip')}"><h3>${esc(s.title||'Tanpa tajuk')}</h3><div class="meta">${n} segmen · ~${mins(w)} min · ${esc(fmtD(s.t))}</div></button><button class="sb" data-e="${esc(s.id)}" aria-label="Sunting">${ic('edit')}</button><button class="pbtn" data-r="${esc(s.id)}" aria-label="Baca">${ic('play')}</button></div>`}).join('');
 }
 $('list').onclick=e=>{const r=e.target.closest('[data-r]'),ed=e.target.closest('[data-e]');if(r)openRead(scripts.find(s=>s.id===r.dataset.r));else if(ed)openEdit(scripts.find(s=>s.id===ed.dataset.e))};
 
