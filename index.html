@@ -282,6 +282,11 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 /* ---- kemasan profesional ---- */
 .top .ib{width:42px;height:42px;border-radius:13px}
 @media(max-width:480px){.lk small{display:none}}
+.top{gap:8px}.lk{gap:9px}.lk b{font-size:clamp(16px,5vw,21px);white-space:nowrap}
+.lk>span{overflow:hidden}
+
+.card .meta{white-space:normal}
+@media(max-width:520px){.card .sb{display:none}}
 .hero{padding:24px 22px 22px;background:linear-gradient(150deg,rgba(53,102,230,.30),rgba(31,63,174,.16) 55%,rgba(10,20,50,.4));box-shadow:0 20px 50px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.08)}
 .hero .glow{right:-80px;top:-90px;width:260px;height:260px;background:radial-gradient(circle,rgba(246,200,95,.22),transparent 62%)}
 .hero .eyb{margin:0 0 8px;font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--gold)}
@@ -312,6 +317,17 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 .abar{background:linear-gradient(180deg,rgba(2,13,38,0),var(--bg) 26%);padding-top:22px}
 .abar .btn{white-space:nowrap;padding:0 16px;font-size:15px}
 .btn.p svg.i.f{fill:#fff}
+@media(max-width:420px){
+ #vList .top{gap:6px}
+ #vList .top .ib{width:38px;height:38px;border-radius:11px}#vList .top .ib svg.i{width:20px;height:20px}
+ .lk svg{width:36px;height:36px}.lk{gap:8px}.lk b{font-size:18px}
+ .hero{padding:20px 18px}.hero .eyb{letter-spacing:.08em;font-size:10.5px}
+ .hero .btn{white-space:nowrap;font-size:15px;padding:0 18px}
+ .qa{gap:8px}.qb{align-items:center;text-align:center;padding:12px 6px}.qb .qi{margin-bottom:6px}
+ .qb b{font-size:13px;white-space:nowrap}.qb small{display:none}
+ .card h3{font-size:13px;letter-spacing:.01em;-webkit-line-clamp:3}
+}
+@media(max-width:350px){#setA{display:none}.qb b{font-size:12px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 <script src="config.js"></script>
@@ -603,7 +619,7 @@ function renderList(){
   if(!scripts.length){L.innerHTML='<div class="empty">Belum ada skrip.<br>Tekan <b>Cipta skrip baharu</b> untuk bermula.</div>';return}
   const ini=t=>{const w=(t||'').replace(/[^\p{L}\p{N} ]/gu,' ').split(/\s+/).filter(x=>x&&!/^(majlis|dan|&|the|of|hari)$/i.test(x));return ((w[0]||'S')[0]+((w[1]||'')[0]||'')).toUpperCase()};
   L.innerHTML=scripts.slice().sort((a,b)=>b.t-a.t).map(s=>{const n=(s.body.match(/^\s*#/gm)||[]).length,w=words(s.body);
-    return `<div class="card"><span class="tile" aria-hidden="true">${esc(ini(s.title))}</span><button class="t" data-e="${esc(s.id)}" aria-label="Sunting ${esc(s.title||'skrip')}"><h3>${esc(s.title||'Tanpa tajuk')}</h3><div class="meta">${n} segmen · ~${mins(w)} min · ${esc(fmtD(s.t))}</div></button><button class="sb" data-e="${esc(s.id)}" aria-label="Sunting">${ic('edit')}</button><button class="pbtn" data-r="${esc(s.id)}" aria-label="Baca">${ic('play')}</button></div>`}).join('');
+    return `<div class="card"><span class="tile" aria-hidden="true">${esc(ini(s.title))}</span><button class="t" data-e="${esc(s.id)}" aria-label="Sunting ${esc(s.title||'skrip')}"><h3>${esc(s.title||'Tanpa tajuk')}</h3><div class="meta">${n} segmen · ~${mins(w)} min · ${esc(fmtD(s.t)).replace(/ /g,'&nbsp;')}</div></button><button class="sb" data-e="${esc(s.id)}" aria-label="Sunting">${ic('edit')}</button><button class="pbtn" data-r="${esc(s.id)}" aria-label="Baca">${ic('play')}</button></div>`}).join('');
 }
 $('list').onclick=e=>{const r=e.target.closest('[data-r]'),ed=e.target.closest('[data-e]');if(r)openRead(scripts.find(s=>s.id===r.dataset.r));else if(ed)openEdit(scripts.find(s=>s.id===ed.dataset.e))};
 
