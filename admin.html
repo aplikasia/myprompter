@@ -22,7 +22,7 @@
 :root{color-scheme:dark;--bg:#020d26;--s1:#0b1734;--s2:#111f44;--s3:#182a58;--ln:rgba(255,255,255,.08);--ln2:rgba(255,255,255,.15);--ink:#f3f5ff;--mut:#93a0c6;--gold:#f6c85f;--gold2:#e2a52b;--pri:#3566e6;--ok:#4ade80;--bad:#ff8f8f}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:radial-gradient(900px 500px at 90% -10%,rgba(53,102,230,.2),transparent 60%),var(--bg);background-attachment:fixed;color:var(--ink);font:15.5px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-button,input,select{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;border:0;background:none}
 .wrap{max-width:980px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 18px) max(4vw,16px) 60px}
 header{display:flex;align-items:center;gap:12px;margin-bottom:22px}
 header img{width:46px;height:46px;border-radius:12px}
@@ -73,6 +73,28 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .pv2 h2{font-size:16px;color:var(--gold);text-transform:uppercase;margin:18px 0 6px}.pv2 h3{font-size:15px;margin:14px 0 4px}
 .pv2 p,.pv2 li{font-size:14px;color:#cfd5e8}.pv2 .box{border:1px solid rgba(227,182,90,.35);background:rgba(227,182,90,.07);border-radius:12px;padding:4px 12px;margin:10px 0}
 .brow{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.tkhd{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:12px}.tkhd h2{margin:0;display:flex;align-items:center;gap:8px}
+.cnt{background:#ff5d6c;color:#fff;font-size:12px;font-weight:800;border-radius:999px;padding:2px 8px}
+.seg{display:flex;background:rgba(0,0,0,.25);border-radius:12px;padding:3px}.seg button{height:36px;padding:0 14px;border-radius:9px;font-size:13.5px;font-weight:700;color:var(--mut)}.seg button.on{background:var(--s3);color:var(--ink)}
+.tkw{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:14px;min-height:420px}
+.tkl{border:1px solid var(--ln);border-radius:16px;background:var(--bg);overflow:auto;max-height:560px}
+.tki{display:block;width:100%;text-align:left;padding:12px 14px;border-bottom:1px solid var(--ln)}.tki:hover{background:var(--s1)}.tki.on{background:var(--s2);box-shadow:inset 3px 0 0 var(--gold)}
+.tki .l1{display:flex;gap:8px;align-items:baseline}.tki b{flex:1;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tki time{font-size:12px;color:var(--mut);flex:none}
+.tki small{display:block;font-size:12.5px;color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.tki.un b::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff5d6c;margin-right:7px;vertical-align:1px}
+.tkv{border:1px solid var(--ln);border-radius:16px;background:var(--bg);display:flex;flex-direction:column;min-height:420px;max-height:560px}
+.tkv .hd{padding:14px 16px;border-bottom:1px solid var(--ln)}.tkv .hd b{display:block;font-size:16px}.tkv .hd small{color:var(--mut);font-size:12.5px;overflow-wrap:anywhere}
+.tkv .ms{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
+.bb{max-width:85%;padding:10px 13px;border-radius:14px;font-size:14px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.bb.u{align-self:flex-start;background:var(--s2);border:1px solid var(--ln2);border-bottom-left-radius:5px}
+.bb.a{align-self:flex-end;background:linear-gradient(145deg,#3566e6,#1f3fae);color:#fff;border-bottom-right-radius:5px}
+.bb time{display:block;font-size:11px;opacity:.65;margin-top:3px;text-align:right}
+.tkv .cp{border-top:1px solid var(--ln);padding:12px;display:flex;gap:8px;align-items:flex-end}
+.tkv textarea{flex:1;min-height:50px;max-height:160px;border-radius:12px;border:1px solid var(--ln2);background:var(--s1);padding:12px;font-size:15px;resize:vertical}
+.tkv textarea:focus{outline:none;border-color:var(--pri)}
+.tag.open{background:rgba(74,222,128,.15);color:var(--ok)}.tag.closed{background:rgba(255,255,255,.08);color:var(--mut)}
+.bk{display:none}
+@media(max-width:760px){.tkw{grid-template-columns:1fr}.tkw.sel .tkl{display:none}.tkw:not(.sel) .tkv{display:none}.bk{display:inline-flex}}
 @media(max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grid .stat:last-child{grid-column:1/-1}.two{grid-template-columns:1fr}
   .stack thead{display:none}.stack tr{display:grid;padding:10px 0;border-bottom:1px solid var(--ln)}.stack td{display:flow-root;border:0;padding:3px 0;padding-left:7.5em;text-align:left}
   .stack td::before{content:attr(data-l);float:left;width:7em;margin-left:-7.5em;color:var(--mut);font-size:12.5px}}
@@ -99,6 +121,15 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
       <div class="stat"><small>Pelanggan aktif</small><b id="stAct">–</b></div>
       <div class="stat"><small>Kutipan 30 hari</small><b class="g" id="stRev">–</b></div>
       <div class="stat"><small>Jumlah pengguna</small><b id="stUsr">–</b></div>
+    </div>
+
+    <div class="card" id="tkCard">
+      <div class="tkhd"><h2>Tiket bantuan <span class="cnt hide" id="tkCnt"></span></h2>
+        <div class="seg" id="tkF"><button data-f="open" class="on">Terbuka</button><button data-f="closed">Ditutup</button><button data-f="all">Semua</button></div></div>
+      <div class="tkw" id="tkW">
+        <div class="tkl" id="tkL"><div class="empty">Memuatkan…</div></div>
+        <div class="tkv" id="tkV"><div class="empty" style="margin:auto">Pilih tiket untuk membaca dan membalas.</div></div>
+      </div>
     </div>
 
     <div class="card">
@@ -201,6 +232,7 @@ $('out').onclick=()=>FB.auth.signOut();
 async function load(){
   const d=await FB.db.doc('settings/pricing').get();P={...DEF,...(d.exists?d.data():{})};fill();
   loadTerms();
+  tkWatch();
   const now=firebase.firestore.Timestamp.now();
   FB.db.collection('users').where('premiumUntil','>',now).get().then(s=>$('stAct').textContent=s.size).catch(()=>$('stAct').textContent='–');
   FB.db.collection('users').get().then(s=>$('stUsr').textContent=s.size).catch(()=>{});
@@ -286,6 +318,67 @@ async function saveTerms(major){
 }
 $('tSaveMinor').onclick=()=>saveTerms(false);
 $('tSaveMajor').onclick=()=>saveTerms(true);
+
+/* ---------- Tiket bantuan ---------- */
+let tks=[],tkF='open',tkCur=null,tkUnsub=null,tkMU=null,tkBusy=false;
+const tTime=t=>{const d=t&&t.toDate?t.toDate():null;if(!d)return'';return d.toDateString()===new Date().toDateString()?d.toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString('ms-MY',{day:'numeric',month:'short'})};
+const tFull=t=>{const d=t&&t.toDate?t.toDate():null;return d?d.toLocaleString('ms-MY',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):''};
+function tkWatch(){
+  if(tkUnsub)return;
+  tkUnsub=FB.db.collection('tickets').orderBy('updatedAt','desc').limit(200).onSnapshot(q=>{
+    tks=q.docs.map(d=>Object.assign({id:d.id},d.data({serverTimestamps:'estimate'})));
+    const n=tks.filter(t=>t.adminUnread).length;
+    $('tkCnt').textContent=n+' baharu';$('tkCnt').classList.toggle('hide',!n);
+    document.title=(n?`(${n}) `:'')+'MyPrompter Admin';
+    tkList();if(tkCur){const c=tks.find(t=>t.id===tkCur.id);if(c){tkCur=c;tkHead()}}
+  },e=>{$('tkL').innerHTML='<div class="empty">Tiket tidak dapat dibaca. Pastikan peraturan Firestore terkini telah ditampal.</div>'});
+}
+$('tkF').querySelectorAll('button').forEach(b=>b.onclick=()=>{tkF=b.dataset.f;$('tkF').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));tkList()});
+function tkList(){
+  const L=tks.filter(t=>tkF==='all'||(tkF==='closed'?t.status==='closed':t.status!=='closed'));
+  $('tkL').innerHTML=L.length?L.map(t=>`<button class="tki${t.adminUnread?' un':''}${tkCur&&tkCur.id===t.id?' on':''}" data-id="${esc(t.id)}"><span class="l1"><b>${esc(t.subject)}</b><time>${esc(tTime(t.updatedAt))}</time></span><small>${esc(t.name||t.email)} · ${esc(t.category||'')}</small><small>${t.lastFrom==='admin'?'Anda: ':''}${esc(t.lastText||'')}</small></button>`).join('')
+    :`<div class="empty">${tkF==='closed'?'Tiada tiket ditutup.':tkF==='open'?'Tiada tiket terbuka.':'Belum ada tiket.'}</div>`;
+  $('tkL').querySelectorAll('.tki').forEach(b=>b.onclick=()=>tkOpen(b.dataset.id));
+}
+function tkOpen(id){
+  tkCur=tks.find(t=>t.id===id);if(!tkCur)return;
+  $('tkW').classList.add('sel');tkList();
+  $('tkV').innerHTML=`<div class="hd"><div style="display:flex;gap:10px;align-items:flex-start"><button class="btn o bk" id="tkBk" style="height:36px;padding:0 12px">‹ Senarai</button><div style="flex:1;min-width:0" id="tkHd"></div></div></div>
+    <div class="ms" id="tkMs"><div class="empty">Memuatkan…</div></div>
+    <div class="cp"><textarea id="tkR" maxlength="2000" placeholder="Tulis balasan… (Ctrl + Enter untuk hantar)"></textarea><div style="display:flex;flex-direction:column;gap:6px"><button class="btn g" id="tkSend" style="height:44px">Hantar</button><button class="btn o" id="tkTg" style="height:38px;font-size:13px;padding:0 12px"></button></div></div>
+    <p class="msg bad" id="tkE" style="margin:0 12px 10px"></p>`;
+  $('tkBk').onclick=()=>{if(tkMU){tkMU();tkMU=null}tkCur=null;$('tkW').classList.remove('sel');tkList()};
+  $('tkSend').onclick=tkSend;$('tkTg').onclick=tkToggle;
+  $('tkR').onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();tkSend()}};
+  tkHead();
+  if(tkMU)tkMU();
+  tkMU=FB.db.collection('tickets/'+id+'/messages').orderBy('at').onSnapshot(q=>{
+    const M=$('tkMs');if(!M)return;
+    M.innerHTML=q.docs.map(d=>{const m=d.data({serverTimestamps:'estimate'});return `<div class="bb ${m.from==='admin'?'a':'u'}">${esc(m.text)}<time>${esc(tFull(m.at))}</time></div>`}).join('')||'<div class="empty">Tiada mesej.</div>';
+    M.scrollTop=M.scrollHeight;
+  },()=>{const M=$('tkMs');if(M)M.innerHTML='<div class="empty">Mesej tidak dapat dibaca.</div>'});
+}
+function tkHead(){
+  const t=tkCur;if(!t||!$('tkHd'))return;
+  $('tkHd').innerHTML=`<b>${esc(t.subject)}</b><small>${esc(t.name||'')}${t.name?' · ':''}${esc(t.email||'')}</small><br><small>${esc(t.category||'')} · dibuka ${esc(tFull(t.createdAt))}</small> <span class="tag ${t.status==='closed'?'closed':'open'}">${t.status==='closed'?'Ditutup':'Terbuka'}</span>`;
+  $('tkTg').textContent=t.status==='closed'?'Buka semula':'Tutup tiket';
+  if(t.adminUnread)FB.db.doc('tickets/'+t.id).update({adminUnread:false}).catch(()=>{});
+}
+async function tkSend(){
+  const R=$('tkR'),txt=R.value.trim();if(!txt||tkBusy||!tkCur)return;
+  tkBusy=true;$('tkSend').disabled=true;msg('tkE','');
+  try{const ref=FB.db.doc('tickets/'+tkCur.id),now=firebase.firestore.FieldValue.serverTimestamp(),b=FB.db.batch();
+    b.set(ref.collection('messages').doc(),{from:'admin',uid:FB.auth.currentUser.uid,text:txt.slice(0,2000),at:now});
+    b.update(ref,{updatedAt:now,lastFrom:'admin',lastText:txt.slice(0,200),userUnread:true,adminUnread:false});
+    await b.commit();R.value='';
+  }catch(e){msg('tkE','Balasan tidak dapat dihantar: '+e.message)}
+  finally{tkBusy=false;$('tkSend').disabled=false}
+}
+async function tkToggle(){
+  if(!tkCur)return;const cl=tkCur.status!=='closed';
+  try{await FB.db.doc('tickets/'+tkCur.id).update({status:cl?'closed':'open',updatedAt:firebase.firestore.FieldValue.serverTimestamp(),adminUnread:false})}
+  catch(e){msg('tkE','Tidak berjaya: '+e.message)}
+}
 
 init();
 if('serviceWorker' in navigator&&location.protocol==='https:'){navigator.serviceWorker.register('sw.js').catch(()=>{})}

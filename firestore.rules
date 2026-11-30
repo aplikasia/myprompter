@@ -41,6 +41,40 @@ service cloud.firestore {
     }
 
     // Rekod bayaran: hanya pelayan menulis
+    match /tickets/{tid} {
+      function tkOk(d) {
+        return d.subject is string && d.subject.size() > 0 && d.subject.size() <= 100
+          && d.lastText is string && d.lastText.size() <= 200
+          && d.status in ['open', 'closed'] && d.lastFrom in ['user', 'admin']
+          && d.adminUnread is bool && d.userUnread is bool;
+      }
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid','name','email','subject','category','status','createdAt','updatedAt','lastFrom','lastText','adminUnread','userUnread'])
+        && request.resource.data.name is string && request.resource.data.name.size() <= 80
+        && request.resource.data.email is string && request.resource.data.email.size() <= 120
+        && request.resource.data.category is string && request.resource.data.category.size() <= 40
+        && request.resource.data.status == 'open' && request.resource.data.lastFrom == 'user'
+        && tkOk(request.resource.data);
+      allow update: if tkOk(request.resource.data) && (
+        (isAdmin() && request.resource.data.uid == resource.data.uid)
+        || (signedIn() && resource.data.uid == request.auth.uid
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['updatedAt','lastFrom','lastText','adminUnread','userUnread','status'])
+            && (request.resource.data.lastFrom == resource.data.lastFrom || request.resource.data.lastFrom == 'user')));
+      allow delete: if false;
+
+      match /messages/{mid} {
+        allow read: if isAdmin() || (signedIn() && get(/databases/$(database)/documents/tickets/$(tid)).data.uid == request.auth.uid);
+        allow create: if signedIn()
+          && request.resource.data.keys().hasOnly(['from','uid','text','at'])
+          && request.resource.data.uid == request.auth.uid
+          && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 2000
+          && request.resource.data.at == request.time
+          && ((request.resource.data.from == 'user' && getAfter(/databases/$(database)/documents/tickets/$(tid)).data.uid == request.auth.uid)
+              || (request.resource.data.from == 'admin' && isAdmin()));
+        allow update, delete: if false;
+      }
+    }
     match /payments/{id} {
       allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
       allow write: if false;

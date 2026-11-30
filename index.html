@@ -234,6 +234,23 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 .chk{display:flex;gap:10px;align-items:flex-start;margin:14px 0 4px;font-size:13.5px;line-height:1.5;color:#cfd5e8;cursor:pointer}
 .chk input{width:20px;height:20px;margin:1px 0 0;accent-color:var(--gold);flex:none}
 .chk a,.tlink{color:var(--gold);font-weight:600}
+.tkb{position:relative}.tkb .dot{position:absolute;top:8px;right:8px;width:10px;height:10px;border-radius:50%;background:#ff5d6c;box-shadow:0 0 0 2px var(--bg)}
+.ib.sm{width:38px;height:38px;border-radius:12px;margin-right:10px}
+.tkr{display:flex;gap:12px;align-items:flex-start;width:100%;text-align:left;padding:13px 14px;border-radius:16px;background:var(--s2);border:1px solid var(--ln);margin-top:10px}
+.tkr .tx{flex:1;min-width:0}.tkr b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tkr small{display:block;color:var(--mut);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.tkr .rt{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none;font-size:12px;color:var(--mut)}
+.tkr.un b::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#ff5d6c;margin-right:7px;vertical-align:2px}
+.st{font-size:11px;font-weight:800;letter-spacing:.05em;padding:2px 8px;border-radius:999px}.st.open{background:rgba(74,222,128,.14);color:#6ee7a0}.st.closed{background:rgba(255,255,255,.08);color:var(--mut)}
+.tkmeta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;color:var(--mut);margin:2px 0 10px}
+.tkm{display:flex;flex-direction:column;gap:8px;max-height:46vh;overflow:auto;padding:12px;border-radius:18px;background:rgba(0,0,0,.22);border:1px solid var(--ln)}
+.bb{max-width:84%;padding:10px 13px;border-radius:16px;font-size:14.5px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+.bb.me{align-self:flex-end;background:linear-gradient(145deg,var(--pri),var(--pri2));color:#fff;border-bottom-right-radius:6px}
+.bb.ad{align-self:flex-start;background:var(--s3);border:1px solid var(--ln2);border-bottom-left-radius:6px}
+.bb .who{display:block;font-size:11.5px;font-weight:800;color:var(--gold);letter-spacing:.04em;margin-bottom:2px}
+.bb time{display:block;font-size:11px;opacity:.65;margin-top:4px;text-align:right}
+.cmp{display:flex;gap:8px;align-items:flex-end;margin-top:10px}.cmp textarea{min-height:52px;max-height:140px;height:52px;font-size:15px;font-family:var(--ui);resize:none;padding:13px 14px}
+.cmp .btn{width:52px;padding:0;flex:none}
 .tlink{display:block;text-align:center;font-size:12.5px;margin-top:16px;text-decoration:none}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
@@ -245,6 +262,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
   <div class="wrap">
     <div class="top">
       <div class="lk" role="img" aria-label="MyPrompter, teleprompter untuk juruacara"><svg width="42" height="42" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="27" fill="#0B1A3D"></rect><rect x="4.5" y="4.5" width="111" height="111" rx="23" fill="none" stroke="#E3B65A" stroke-opacity="0.5" stroke-width="1.5"></rect><rect x="45" y="22" width="30" height="52" rx="15" fill="#E3B65A"></rect><path d="M53.5 36h13M53.5 47h7M53.5 58h11" stroke="#0B1A3D" stroke-width="4" stroke-linecap="round"></path><path d="M35 56v4a25 25 0 0 0 50 0v-4" fill="none" stroke="#F3F1EA" stroke-width="5" stroke-linecap="round"></path><path d="M60 85v12M47 98h26" stroke="#F3F1EA" stroke-width="5" stroke-linecap="round"></path></svg><span><b><i>My</i>Prompter</b><small>Teleprompter untuk juruacara</small></span></div>
+      <button class="ib tkb" id="tkB" aria-label="Bantuan: hubungi admin" data-i="chat" hidden><span class="dot" id="tkDot" hidden></span></button>
       <button class="ib" id="accB" aria-label="Akaun" data-i="user"></button>
       <button class="ib" id="setA" aria-label="Tetapan paparan" data-i="adj"></button>
     </div>
@@ -405,6 +423,11 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
   <button class="btn g" id="tOk" style="width:100%">Setuju dan teruskan</button>
   <button class="lnk" id="tOut" style="display:block;margin:12px auto 0">Log keluar</button>
 </div>
+<div class="sheet" id="shTk" role="dialog" aria-label="Bantuan">
+  <div class="grab"></div>
+  <div class="shh"><button class="ib sm" id="tkBk" aria-label="Kembali" data-i="back" hidden></button><h2 id="tkH" style="flex:1">Bantuan</h2><button class="ib" data-close aria-label="Tutup" data-i="x"></button></div>
+  <div id="tkBody"></div>
+</div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -434,7 +457,7 @@ kbd:'M2 8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2zM6 10v.
 copy:'M8 10a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2zM16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2',
 refresh:'M20 11A8.1 8.1 0 0 0 4.5 9M4 5v4h4M4 13a8.1 8.1 0 0 0 15.5 2M20 19v-4h-4',
 play:'M7 4.8v14.4a1 1 0 0 0 1.5.86l12-7.2a1 1 0 0 0 0-1.72l-12-7.2A1 1 0 0 0 7 4.8z',pause:'M6 5h4v14H6zM14 5h4v14h-4z',
-prev:'M20 5v14L9 12zM5 5v14',next:'M4 5v14l11-7zM19 5v14'};
+chat:'M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H9l-5 4zM8 9h8M8 13h5',send:'M10 14L21 3M21 3l-6.5 18a.55.55 0 0 1-1 0L10 14l-7-3.5a.55.55 0 0 1 0-1z',prev:'M20 5v14L9 12zM5 5v14',next:'M4 5v14l11-7zM19 5v14'};
 const FILL={play:1,pause:1};
 const ic=(n,f)=>`<svg class="i${f||FILL[n]?' f':''}" viewBox="0 0 24 24" aria-hidden="true"><path d="${P[n]}"/></svg>`;
 document.querySelectorAll('[data-i]').forEach(e=>e.insertAdjacentHTML('afterbegin',ic(e.dataset.i)));
@@ -820,7 +843,7 @@ async function fbInit(){
   FB.auth.onAuthStateChanged(u=>{
     user=u;authReady=true;if(profUnsub){profUnsub();profUnsub=null}profile=null;
     if(u){profUnsub=FB.db.doc('users/'+u.uid).onSnapshot(d=>{profile=d.exists?d.data():null;renderAcc();updLock();checkTerms()},()=>{})}
-    renderAcc();updLock();handleReturn();
+    renderAcc();updLock();handleReturn();tkWatch();
   });
   try{const r=await FB.auth.getRedirectResult();if(r&&r.user)await ensureProfile(r.user)}catch(e){}
 }
@@ -851,10 +874,12 @@ function renderAcc(){
       ${pr?`<span class="badge pr">${ic('crown')}PREMIUM</span>`:`<span class="badge fr">PERCUMA</span>`}</div></div>
       ${pr?`<p class="hint">Premium aktif sehingga <b style="color:var(--ink)">${esc(pu.toLocaleDateString('ms-MY',{day:'numeric',month:'long',year:'numeric'}))}</b>. Anda boleh lanjutkan bila-bila masa.</p>`:''}
       <button class="btn g" id="aPay" style="width:100%;margin-top:14px">${ic('crown')}${pr?'Lanjutkan Premium':'Langgan Premium'}</button>
+      <button class="btn o" id="aTk" style="width:100%;margin-top:10px">${ic('chat')}Hubungi admin${tkUnread()?` <span class="st open">${tkUnread()} BALASAN BAHARU</span>`:''}</button>
       <button class="btn o" id="aOut" style="width:100%;margin-top:10px">${ic('logout')}Log keluar</button>
       <a class="tlink" href="terma.html" target="_blank" rel="noopener">Terma dan Syarat · Dasar Privasi</a>`;
     $('aPay').onclick=()=>{closeSheets();setTimeout(openPay,150)};
     $('aOut').onclick=()=>{FB.auth.signOut();toast('Anda telah log keluar')};
+    $('aTk').onclick=()=>{closeSheets();setTimeout(openTk,150)};
     return;
   }
   $('accH').textContent=accTab==='login'?'Log masuk':'Daftar akaun';
@@ -899,6 +924,117 @@ let termsV='2026-11-30';
 const termsFields=()=>({termsVersion:termsV,termsAcceptedAt:firebase.firestore.FieldValue.serverTimestamp()});
 function openAcc(msg){accMsg=msg||'';renderAcc();openSheet('shAcc')}
 $('accB').onclick=()=>openAcc();
+/* ---------- Tiket bantuan ---------- */
+const TKCAT=['Bayaran dan langganan','Akaun dan log masuk','Masalah teknikal','Cadangan','Lain-lain'];
+let tks=[],tkUnsub=null,tkMsgUnsub=null,tkView='list',tkCur=null,tkMsgs=[],tkBusy=false;
+const FV=()=>firebase.firestore.FieldValue;
+const tkTime=t=>{const d=t&&t.toDate?t.toDate():null;if(!d)return'';const n=new Date();
+  return d.toDateString()===n.toDateString()?d.toLocaleTimeString('ms-MY',{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString('ms-MY',{day:'numeric',month:'short'})};
+function tkUnread(){return tks.filter(t=>t.userUnread).length}
+function tkWatch(){
+  if(tkUnsub){tkUnsub();tkUnsub=null}if(tkMsgUnsub){tkMsgUnsub();tkMsgUnsub=null}tks=[];
+  $('tkB').hidden=!LIVE;tkDot();
+  if(!user)return;
+  tkUnsub=FB.db.collection('tickets').where('uid','==',user.uid).onSnapshot(q=>{
+    tks=q.docs.map(d=>Object.assign({id:d.id},d.data({serverTimestamps:'estimate'})));
+    tks.sort((a,b)=>((b.updatedAt&&b.updatedAt.toMillis())||0)-((a.updatedAt&&a.updatedAt.toMillis())||0));
+    tkDot();
+    if($('shTk').classList.contains('on')){if(tkView==='list')tkRender();else if(tkView==='thread'){tkCur=tks.find(t=>t.id===(tkCur&&tkCur.id))||tkCur;tkHead()}}
+    if($('shAcc').classList.contains('on'))renderAcc();
+  },()=>{});
+}
+function tkDot(){const n=tkUnread();$('tkDot').hidden=!n;$('tkB').setAttribute('aria-label',n?`Bantuan: ${n} balasan baharu daripada admin`:'Bantuan: hubungi admin')}
+function openTk(){
+  if(!LIVE)return;
+  if(authReady&&!user){openAcc('Log masuk dahulu untuk menghubungi admin.');return}
+  tkView='list';tkRender();openSheet('shTk');
+}
+$('tkB').onclick=openTk;
+$('tkBk').onclick=()=>{if(tkMsgUnsub){tkMsgUnsub();tkMsgUnsub=null}tkView='list';tkRender()};
+function tkRender(){
+  const B=$('tkBody');$('tkBk').hidden=tkView==='list';
+  if(tkView==='list'){
+    $('tkH').textContent='Bantuan';
+    B.innerHTML=`<p class="hint" style="margin-top:4px">Ada masalah atau soalan? Hantar tiket kepada admin MyPrompter. Balasan akan dipaparkan di sini.</p>
+      <button class="btn g" id="tkNew" style="width:100%;margin-top:14px">${ic('plus')}Tiket baharu</button>
+      ${tks.length?`<div class="sh" style="margin:22px 0 0"><h2>Tiket saya</h2><span>${tks.length}</span></div>`+tks.map(t=>`<button class="tkr${t.userUnread?' un':''}" data-id="${esc(t.id)}"><span class="tx"><b>${esc(t.subject)}</b><small>${t.lastFrom==='admin'?'Admin: ':'Anda: '}${esc(t.lastText||'')}</small></span><span class="rt">${esc(tkTime(t.updatedAt))}<span class="st ${t.status==='closed'?'closed':'open'}">${t.status==='closed'?'DITUTUP':'TERBUKA'}</span></span></button>`).join('')
+        :'<p class="hint" style="text-align:center;margin-top:26px">Belum ada tiket.</p>'}`;
+    $('tkNew').onclick=()=>{tkView='new';tkRender()};
+    B.querySelectorAll('.tkr').forEach(b=>b.onclick=()=>tkOpen(b.dataset.id));
+    return;
+  }
+  if(tkView==='new'){
+    $('tkH').textContent='Tiket baharu';
+    B.innerHTML=`<label class="fl" for="tkC">Kategori</label><select class="inp" id="tkC">${TKCAT.map(c=>`<option>${esc(c)}</option>`).join('')}</select>
+      <label class="fl" for="tkS">Tajuk</label><input class="inp" id="tkS" maxlength="100" placeholder="Contoh: Bayaran berjaya tetapi Premium tidak aktif">
+      <label class="fl" for="tkT">Terangkan masalah anda</label><textarea class="inp sm" id="tkT" maxlength="2000" style="min-height:130px" placeholder="Apa yang berlaku, bila, dan di peranti apa. Untuk isu bayaran, sertakan nombor rujukan bil."></textarea>
+      <p class="err" id="tkE"></p>
+      <button class="btn p" id="tkGo" style="width:100%">${ic('send')}Hantar tiket</button>`;
+    $('tkGo').onclick=tkCreate;
+    return;
+  }
+  // thread
+  B.innerHTML=`<div class="tkmeta" id="tkMeta"></div><div class="tkm" id="tkM" aria-live="polite"><p class="hint" style="margin:0">Memuatkan…</p></div>
+    <div class="cmp"><textarea class="inp" id="tkR" maxlength="2000" placeholder="Tulis mesej…" aria-label="Mesej kepada admin"></textarea><button class="btn p" id="tkSend" aria-label="Hantar">${ic('send')}</button></div>
+    <p class="err" id="tkE"></p>
+    <button class="lnk" id="tkClose" style="display:block;margin:4px auto 0"></button>`;
+  const R=$('tkR');R.oninput=()=>{R.style.height='52px';R.style.height=Math.min(R.scrollHeight+2,140)+'px'};
+  $('tkSend').onclick=tkSend;
+  $('tkClose').onclick=tkToggle;
+  tkHead();tkMsgRender();
+}
+function tkHead(){
+  const t=tkCur;if(!t||tkView!=='thread'||!$('tkMeta'))return;
+  $('tkH').textContent=t.subject;
+  $('tkMeta').innerHTML=`<span class="st ${t.status==='closed'?'closed':'open'}">${t.status==='closed'?'DITUTUP':'TERBUKA'}</span><span>${esc(t.category||'')}</span>`;
+  $('tkClose').textContent=t.status==='closed'?'Buka semula tiket':'Masalah selesai? Tutup tiket';
+  $('tkR').placeholder=t.status==='closed'?'Tulis mesej untuk membuka semula tiket…':'Tulis mesej…';
+  if(t.userUnread)FB.db.doc('tickets/'+t.id).update({userUnread:false}).catch(()=>{});
+}
+function tkMsgRender(){
+  const M=$('tkM');if(!M)return;
+  M.innerHTML=tkMsgs.map(m=>`<div class="bb ${m.from==='admin'?'ad':'me'}">${m.from==='admin'?'<span class="who">ADMIN MYPROMPTER</span>':''}${esc(m.text)}<time>${esc(tkTime(m.at))}</time></div>`).join('')||'<p class="hint" style="margin:0">Tiada mesej.</p>';
+  M.scrollTop=M.scrollHeight;
+}
+function tkOpen(id){
+  tkCur=tks.find(t=>t.id===id);if(!tkCur)return;
+  tkView='thread';tkMsgs=[];tkRender();
+  if(tkMsgUnsub)tkMsgUnsub();
+  tkMsgUnsub=FB.db.collection('tickets/'+id+'/messages').orderBy('at').onSnapshot(q=>{
+    tkMsgs=q.docs.map(d=>d.data({serverTimestamps:'estimate'}));tkMsgRender();
+  },()=>{const M=$('tkM');if(M)M.innerHTML='<p class="err" style="margin:0">Mesej tidak dapat dimuat. Cuba lagi.</p>'});
+}
+async function tkCreate(){
+  const cat=$('tkC').value,sub=$('tkS').value.trim(),txt=$('tkT').value.trim(),E=m=>$('tkE').textContent=m;
+  if(!sub){E('Masukkan tajuk.');return}if(txt.length<5){E('Terangkan masalah anda.');return}
+  if(tks.filter(t=>t.status!=='closed').length>=5){E('Anda ada 5 tiket terbuka. Sila tunggu balasan admin atau tutup tiket yang telah selesai.');return}
+  if(tkBusy)return;tkBusy=true;$('tkGo').disabled=true;
+  try{
+    const ref=FB.db.collection('tickets').doc(),now=FV().serverTimestamp(),b=FB.db.batch();
+    b.set(ref,{uid:user.uid,name:((profile&&profile.name)||user.displayName||'').slice(0,80),email:(user.email||'').slice(0,120),subject:sub.slice(0,100),category:cat,status:'open',
+      createdAt:now,updatedAt:now,lastFrom:'user',lastText:txt.slice(0,200),adminUnread:true,userUnread:false});
+    b.set(ref.collection('messages').doc(),{from:'user',uid:user.uid,text:txt.slice(0,2000),at:now});
+    await b.commit();toast('Tiket dihantar kepada admin');
+    tks.unshift({id:ref.id,subject:sub,category:cat,status:'open',lastFrom:'user',lastText:txt});tkOpen(ref.id);
+  }catch(e){E('Tiket tidak dapat dihantar. Semak sambungan internet dan cuba lagi.')}
+  finally{tkBusy=false;const g=$('tkGo');if(g)g.disabled=false}
+}
+async function tkSend(){
+  const R=$('tkR'),txt=R.value.trim();if(!txt||tkBusy||!tkCur)return;
+  tkBusy=true;$('tkSend').disabled=true;$('tkE').textContent='';
+  try{
+    const ref=FB.db.doc('tickets/'+tkCur.id),now=FV().serverTimestamp(),b=FB.db.batch();
+    b.set(ref.collection('messages').doc(),{from:'user',uid:user.uid,text:txt.slice(0,2000),at:now});
+    b.update(ref,{updatedAt:now,lastFrom:'user',lastText:txt.slice(0,200),adminUnread:true,status:'open'});
+    await b.commit();R.value='';R.style.height='52px';
+  }catch(e){$('tkE').textContent='Mesej tidak dapat dihantar. Cuba lagi.'}
+  finally{tkBusy=false;const s=$('tkSend');if(s)s.disabled=false}
+}
+async function tkToggle(){
+  if(!tkCur)return;const cl=tkCur.status!=='closed';
+  try{await FB.db.doc('tickets/'+tkCur.id).update({status:cl?'closed':'open',updatedAt:FV().serverTimestamp()});toast(cl?'Tiket ditutup':'Tiket dibuka semula')}
+  catch(e){toast('Tidak berjaya. Cuba lagi.')}
+}
 function renderPay(){
   const P=$('plans');if(!P)return;
   const opts=[{k:'monthly',t:'Bulanan',s:`${pricing.monthlyDays} hari akses`,p:pricing.monthly,u:'/bulan'}];
