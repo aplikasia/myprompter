@@ -77,6 +77,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
     <div class="f"><label for="pw">Kata laluan</label><input class="inp" id="pw" type="password" autocomplete="current-password"></div>
     <p class="msg bad" id="lErr"></p>
     <button class="btn g" id="go" style="width:100%">Log masuk</button>
+    <button id="fp" style="margin-top:14px;color:var(--gold);font-weight:600;font-size:14px;padding:8px 0">Lupa kata laluan?</button>
   </section>
 
   <section id="vDash" class="hide">
@@ -159,6 +160,10 @@ async function init(){
 }
 $('go').onclick=async()=>{const e=$('em').value.trim(),p=$('pw').value;if(!e||!p){msg('lErr','Masukkan e-mel dan kata laluan.');return}
   $('go').disabled=true;msg('lErr','');try{await FB.auth.signInWithEmailAndPassword(e,p)}catch(x){msg('lErr','E-mel atau kata laluan salah.')}finally{$('go').disabled=false}};
+$('fp').onclick=async()=>{const e=$('em').value.trim();if(!e){msg('lErr','Masukkan e-mel dahulu, kemudian tekan Lupa kata laluan.');$('em').focus();return}
+  if(!FB){msg('lErr','Firebase belum disambungkan.');return}
+  try{await FB.auth.sendPasswordResetEmail(e);msg('lErr','Jika e-mel ini berdaftar, pautan tetapan semula telah dihantar. Semak peti masuk dan folder spam.',true)}
+  catch(x){msg('lErr',x.code==='auth/invalid-email'?'Format e-mel tidak sah.':x.code==='auth/too-many-requests'?'Terlalu banyak cubaan. Cuba sebentar lagi.':'Tidak dapat hantar e-mel. Cuba lagi.')}};
 $('pw').onkeydown=e=>{if(e.key==='Enter')$('go').click()};
 $('out').onclick=()=>FB.auth.signOut();
 
