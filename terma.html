@@ -11,65 +11,61 @@
 *{box-sizing:border-box}
 body{margin:0;background:#020d26;color:#e9ecf6;font:16px/1.7 "Plus Jakarta Sans",system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;-webkit-font-smoothing:antialiased}
 .wrap{max-width:760px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 24px) 22px 80px}
-header{display:flex;align-items:center;gap:12px;margin-bottom:8px}
-header a{color:#e3b65a;text-decoration:none;font-weight:700;font-size:14px;padding:10px 0}
+header a{color:#e3b65a;text-decoration:none;font-weight:700;font-size:14px;display:inline-block;padding:10px 0}
 h1{font-size:clamp(26px,6vw,34px);line-height:1.15;margin:18px 0 6px;letter-spacing:-.01em;text-transform:uppercase}
 .meta{color:#93a0c6;font-size:14px;margin:0 0 22px}
 nav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 28px}
-nav a{font-size:13.5px;font-weight:600;color:#e9ecf6;text-decoration:none;padding:8px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.14)}
-h2{font-size:19px;margin:34px 0 8px;color:#e3b65a;text-transform:uppercase;letter-spacing:.03em}
+nav a{font-size:13px;font-weight:600;color:#e9ecf6;text-decoration:none;padding:7px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.14)}
+h2{font-size:19px;margin:34px 0 8px;color:#e3b65a;text-transform:uppercase;letter-spacing:.03em;scroll-margin-top:16px}
 h3{font-size:16px;margin:20px 0 4px}
 p,li{color:#cfd5e8}
 ol,ul{padding-left:22px}
 li{margin:6px 0}
-.box{border:1px solid rgba(227,182,90,.35);background:rgba(227,182,90,.07);border-radius:14px;padding:14px 16px;margin:16px 0}
+.box{border:1px solid rgba(227,182,90,.35);background:rgba(227,182,90,.07);border-radius:14px;padding:6px 16px;margin:16px 0}
 a{color:#e3b65a}
 footer{margin-top:40px;color:#93a0c6;font-size:13px;border-top:1px solid rgba(255,255,255,.1);padding-top:16px}
 </style>
+<script src="config.js"></script>
 </head>
 <body>
 <div class="wrap">
 <header><a href="./">← Kembali ke MyPrompter</a></header>
 <h1>Terma dan Syarat<br>serta Dasar Privasi</h1>
-<p class="meta">Versi 1 · Berkuat kuasa 30 November 2026</p>
-<nav><a href="#terma">Terma dan Syarat</a><a href="#bayaran">Langganan dan bayaran</a><a href="#liabiliti">Had liabiliti</a><a href="#privasi">Dasar Privasi</a><a href="#hubungi">Hubungi kami</a></nav>
-
-<div class="box">Dengan mendaftar atau menggunakan MyPrompter, anda bersetuju dengan Terma dan Syarat serta Dasar Privasi ini. Jika anda tidak bersetuju, sila jangan gunakan aplikasi ini.</div>
-
-<h2 id="terma">1. Tentang MyPrompter</h2>
-<p>MyPrompter ialah aplikasi teleprompter untuk juruacara (MC), penceramah dan pencipta kandungan. Aplikasi ini dikendalikan oleh pentadbir MyPrompter ("<b>kami</b>"). "Anda" atau "pengguna" bermaksud sesiapa yang menggunakan aplikasi ini.</p>
-
-<h2>2. Kelayakan dan akaun</h2>
+<p class="meta" id="meta">Versi 2026-11-30</p>
+<nav id="toc" aria-label="Kandungan"></nav>
+<main id="content">
+<div class="box">
+<p>Dengan mendaftar atau menggunakan MyPrompter, anda bersetuju dengan Terma dan Syarat serta Dasar Privasi ini. Jika anda tidak bersetuju, sila jangan gunakan aplikasi ini.</p>
+</div>
+<h2 id="s-1-tentang-myprompter">1. Tentang MyPrompter</h2>
+<p>MyPrompter ialah aplikasi teleprompter untuk juruacara (MC), penceramah dan pencipta kandungan. Aplikasi ini dikendalikan oleh pentadbir MyPrompter (&quot;<b>kami</b>&quot;). &quot;Anda&quot; atau &quot;pengguna&quot; bermaksud sesiapa yang menggunakan aplikasi ini.</p>
+<h2 id="s-2-kelayakan-dan-akaun">2. Kelayakan dan akaun</h2>
 <ol>
 <li>Anda mesti berumur sekurang-kurangnya 18 tahun, atau mendapat kebenaran ibu bapa atau penjaga untuk mendaftar.</li>
 <li>Anda bertanggungjawab memberikan maklumat yang benar dan menjaga kerahsiaan kata laluan anda.</li>
 <li>Anda bertanggungjawab ke atas semua aktiviti yang berlaku melalui akaun anda.</li>
 <li>Kami boleh menggantung atau menamatkan akaun yang melanggar terma ini.</li>
 </ol>
-
-<h2>3. Penggunaan yang dibenarkan</h2>
+<h2 id="s-3-penggunaan-yang-dibenarkan">3. Penggunaan yang dibenarkan</h2>
 <p>Anda bersetuju untuk tidak:</p>
 <ul>
 <li>menggunakan aplikasi untuk tujuan yang menyalahi undang-undang Malaysia;</li>
 <li>cuba memintas sistem langganan, mengganggu pelayan atau mengakses data pengguna lain;</li>
 <li>menyalin, menjual semula atau mengedarkan aplikasi tanpa kebenaran bertulis daripada kami.</li>
 </ul>
-
-<h2>4. Kandungan anda</h2>
+<h2 id="s-4-kandungan-anda">4. Kandungan anda</h2>
 <ol>
 <li>Skrip yang anda tulis atau muat naik adalah milik anda.</li>
 <li>Skrip disimpan dalam peranti anda sendiri. Jika anda memadam data pelayar, membuang aplikasi atau menukar peranti, skrip mungkin hilang. Sila simpan salinan skrip penting anda sendiri.</li>
 <li>Skrip yang dijana dengan AI mungkin mengandungi kesilapan, termasuk nama, gelaran dan protokol. Anda bertanggungjawab menyemak skrip sebelum digunakan dalam majlis.</li>
 </ol>
-
-<h2>5. Ciri aplikasi</h2>
+<h2 id="s-5-ciri-aplikasi">5. Ciri aplikasi</h2>
 <ol>
 <li>Ciri seperti skrip ikut suara bergantung kepada pelayar, peranti, mikrofon dan sambungan internet anda, dan mungkin tidak berfungsi dengan sempurna dalam semua keadaan, termasuk di tempat yang bising.</li>
 <li>Kami boleh menambah, mengubah atau menghentikan mana-mana ciri pada bila-bila masa.</li>
-<li>Aplikasi disediakan "seadanya" ("as is"). Kami tidak menjamin aplikasi akan sentiasa tersedia, bebas ralat atau tidak terganggu.</li>
+<li>Aplikasi disediakan &quot;seadanya&quot; (&quot;as is&quot;). Kami tidak menjamin aplikasi akan sentiasa tersedia, bebas ralat atau tidak terganggu.</li>
 </ol>
-
-<h2 id="bayaran">6. Langganan Premium dan bayaran</h2>
+<h2 id="s-6-langganan-premium-dan-bayaran">6. Langganan Premium dan bayaran</h2>
 <ol>
 <li>Harga dan tempoh langganan dipaparkan dalam aplikasi sebelum pembayaran.</li>
 <li>Bayaran diproses oleh ToyyibPay. Kami tidak menerima atau menyimpan butiran kad atau akaun bank anda.</li>
@@ -78,36 +74,23 @@ footer{margin-top:40px;color:#93a0c6;font-size:13px;border-top:1px solid rgba(25
 <li><b>Pemulangan wang:</b> bayaran tidak dipulangkan selepas Premium diaktifkan, kecuali bagi caj berganda, caj tanpa Premium diaktifkan, atau seperti yang dikehendaki oleh undang-undang. Permohonan perlu dibuat dalam masa 7 hari dari tarikh pembayaran.</li>
 <li>Kami boleh mengubah harga pada bila-bila masa. Perubahan tidak menjejaskan tempoh yang telah dibayar.</li>
 </ol>
-
-<h2 id="liabiliti">7. Had liabiliti</h2>
+<h2 id="s-7-had-liabiliti">7. Had liabiliti</h2>
 <div class="box">
-<p style="margin-top:0">Setakat maksimum yang dibenarkan oleh undang-undang Malaysia:</p>
+<p>Setakat maksimum yang dibenarkan oleh undang-undang Malaysia:</p>
 <ol>
 <li>Anda menggunakan MyPrompter atas risiko anda sendiri.</li>
-<li><b>Kami tidak bertanggungjawab ke atas apa-apa kerugian atau kerosakan</b>, sama ada langsung, tidak langsung, sampingan atau berbangkit, yang timbul daripada penggunaan atau ketidakupayaan menggunakan aplikasi ini. Ini termasuk, tetapi tidak terhad kepada:
-  <ul>
-  <li>kesilapan, kegagalan atau gangguan aplikasi semasa majlis, persembahan atau rakaman;</li>
-  <li>kehilangan skrip, data atau kandungan;</li>
-  <li>kesilapan dalam skrip yang dijana AI atau dimuat naik;</li>
-  <li>kehilangan pendapatan, tempahan, reputasi atau peluang perniagaan;</li>
-  <li>gangguan perkhidmatan pihak ketiga seperti ToyyibPay, Google, Firebase atau Cloudflare.</li>
-  </ul>
-</li>
+<li><b>Kami tidak bertanggungjawab ke atas apa-apa kerugian atau kerosakan</b>, sama ada langsung, tidak langsung, sampingan atau berbangkit, yang timbul daripada penggunaan atau ketidakupayaan menggunakan aplikasi ini, termasuk kesilapan, kegagalan atau gangguan aplikasi semasa majlis, persembahan atau rakaman; kehilangan skrip, data atau kandungan; kesilapan dalam skrip yang dijana AI atau dimuat naik; kehilangan pendapatan, tempahan, reputasi atau peluang perniagaan; dan gangguan perkhidmatan pihak ketiga seperti ToyyibPay, Google, Firebase atau Cloudflare.</li>
 <li>Jika kami didapati bertanggungjawab atas sebarang tuntutan, jumlah liabiliti kami tidak akan melebihi jumlah yang anda bayar kepada kami dalam tempoh 3 bulan sebelum tuntutan dibuat.</li>
 <li>Tiada apa-apa dalam terma ini mengecualikan hak pengguna yang tidak boleh dikecualikan di bawah undang-undang, termasuk Akta Perlindungan Pengguna 1999.</li>
 </ol>
 </div>
-
-<h2>8. Ganti rugi</h2>
+<h2 id="s-8-ganti-rugi">8. Ganti rugi</h2>
 <p>Anda bersetuju untuk menanggung rugi dan melepaskan kami daripada sebarang tuntutan pihak ketiga yang timbul akibat pelanggaran terma ini atau penyalahgunaan aplikasi oleh anda.</p>
-
-<h2>9. Perubahan terma</h2>
+<h2 id="s-9-perubahan-terma">9. Perubahan terma</h2>
 <p>Kami boleh mengemas kini terma ini dari semasa ke semasa. Jika terdapat perubahan penting, anda akan diminta bersetuju semula di dalam aplikasi. Penggunaan berterusan selepas itu bermaksud anda menerima terma yang dikemas kini.</p>
-
-<h2>10. Undang-undang yang terpakai</h2>
+<h2 id="s-10-undang-undang-yang-terpakai">10. Undang-undang yang terpakai</h2>
 <p>Terma ini ditadbir oleh undang-undang Malaysia. Sebarang pertikaian tertakluk kepada bidang kuasa mahkamah Malaysia.</p>
-
-<h2 id="privasi">Dasar Privasi</h2>
+<h2 id="s-dasar-privasi">Dasar Privasi</h2>
 <p>Dasar ini menerangkan cara kami mengendalikan data peribadi anda menurut Akta Perlindungan Data Peribadi 2010 (PDPA).</p>
 <h3>Data yang kami kumpul</h3>
 <ul>
@@ -125,11 +108,46 @@ footer{margin-top:40px;color:#93a0c6;font-size:13px;border-top:1px solid rgba(25
 <p>Kami mengambil langkah munasabah untuk melindungi data anda. Data akaun disimpan selagi akaun anda aktif, dan rekod bayaran disimpan selama yang diperlukan oleh undang-undang.</p>
 <h3>Hak anda</h3>
 <p>Anda boleh meminta akses, pembetulan atau pemadaman data peribadi anda dengan menghubungi kami.</p>
-
-<h2 id="hubungi">Hubungi kami</h2>
+<h2 id="s-hubungi-kami">Hubungi kami</h2>
 <p>Sebarang pertanyaan, aduan, permohonan pemulangan wang atau permintaan berkaitan data peribadi boleh disalurkan kepada pentadbir MyPrompter melalui saluran rasmi yang dikongsi bersama aplikasi ini.</p>
-
-<footer>© 2026 MyPrompter. Dokumen ini disediakan sebagai panduan umum dan bukan nasihat undang-undang.</footer>
+</main>
+<footer>© MyPrompter. Dokumen ini disediakan sebagai panduan umum dan bukan nasihat undang-undang.</footer>
 </div>
+<script>
+{
+function mdLite(src){
+  const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const inl=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+  const out=[];let list=null,box=false;
+  const closeList=()=>{if(list){out.push('</'+list+'>');list=null}};
+  const closeBox=()=>{closeList();if(box){out.push('</div>');box=false}};
+  for(const raw of String(src||'').replace(/\r/g,'').split('\n')){
+    const l=raw.trim();let m;
+    if(!l){closeBox();continue}
+    if((m=/^##\s+(.*)/.exec(l))){closeBox();out.push('<h3>'+inl(m[1])+'</h3>');continue}
+    if((m=/^#\s+(.*)/.exec(l))){closeBox();const id='s-'+m[1].toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');out.push('<h2 id="'+id+'">'+inl(m[1])+'</h2>');continue}
+    if((m=/^>\s?(.*)/.exec(l))){closeList();if(!box){out.push('<div class="box">');box=true}if(m[1])out.push('<p>'+inl(m[1])+'</p>');continue}
+    if((m=/^[-*]\s+(.*)/.exec(l))){if(list!=='ul'){closeList();out.push('<ul>');list='ul'}out.push('<li>'+inl(m[1])+'</li>');continue}
+    if((m=/^\d+[.)]\s+(.*)/.exec(l))){if(list!=='ol'){closeList();out.push('<ol>');list='ol'}out.push('<li>'+inl(m[1])+'</li>');continue}
+    closeList();out.push('<p>'+inl(l)+'</p>');
+  }
+  closeBox();return out.join('\n');
+}
+
+const content=document.getElementById('content'),toc=document.getElementById('toc');
+function buildToc(){toc.innerHTML='';content.querySelectorAll('h2').forEach(h=>{const a=document.createElement('a');a.href='#'+h.id;a.textContent=h.textContent.replace(/^\d+\.\s*/,'');toc.appendChild(a)})}
+buildToc();
+const C=window.MP_CONFIG;
+if(C&&C.firebase&&C.firebase.projectId&&!/ISI_/.test(C.firebase.apiKey||'')){
+  fetch('https://firestore.googleapis.com/v1/projects/'+encodeURIComponent(C.firebase.projectId)+'/databases/(default)/documents/settings/terms?key='+encodeURIComponent(C.firebase.apiKey))
+  .then(r=>r.ok?r.json():null).then(d=>{
+    const f=d&&d.fields;if(!f||!f.body||!f.body.stringValue)return;
+    content.innerHTML=mdLite(f.body.stringValue);buildToc();
+    const v=f.version&&f.version.stringValue;document.getElementById('meta').textContent=v?'Versi '+v:'';
+    if(location.hash){const t=document.getElementById(location.hash.slice(1));if(t)t.scrollIntoView()}
+  }).catch(()=>{});
+}
+}
+</script>
 </body>
 </html>

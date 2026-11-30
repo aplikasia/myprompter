@@ -815,6 +815,7 @@ async function fbInit(){
   try{for(const m of['app','auth','firestore'])await loadJS(`https://www.gstatic.com/firebasejs/${FBV}/firebase-${m}-compat.js`)}catch(e){toast('Tiada sambungan. Akaun tidak dapat dimuat.');return}
   firebase.initializeApp(CFG.firebase);
   FB={auth:firebase.auth(),db:firebase.firestore()};
+  FB.db.doc('settings/terms').onSnapshot(d=>{const v=d.exists&&d.data().version;if(v&&v!==termsV){termsV=v;checkTerms()}},()=>{});
   FB.db.doc('settings/pricing').onSnapshot(d=>{if(d.exists)pricing=Object.assign(pricing,d.data());renderPay();updLock()},()=>{});
   FB.auth.onAuthStateChanged(u=>{
     user=u;authReady=true;if(profUnsub){profUnsub();profUnsub=null}profile=null;
@@ -894,8 +895,8 @@ function renderAcc(){
     try{await FB.auth.sendPasswordResetEmail(em);err('');toast('Pautan tetapan semula dihantar ke e-mel')}catch(e){err(errMy(e))}};
 }
 let pendingPay=false;
-const TERMS_V='2026-11-30';
-const termsFields=()=>({termsVersion:TERMS_V,termsAcceptedAt:firebase.firestore.FieldValue.serverTimestamp()});
+let termsV='2026-11-30';
+const termsFields=()=>({termsVersion:termsV,termsAcceptedAt:firebase.firestore.FieldValue.serverTimestamp()});
 function openAcc(msg){accMsg=msg||'';renderAcc();openSheet('shAcc')}
 $('accB').onclick=()=>openAcc();
 function renderPay(){
@@ -920,7 +921,7 @@ $('payGo').onclick=async()=>{
 };
 function checkTerms(){
   if(!LIVE||!user||!profile)return;
-  if(profile.termsVersion===TERMS_V){$('shTerms').classList.remove('on');return}
+  if(profile.termsVersion===termsV){$('shTerms').classList.remove('on');return}
   $('tChk').checked=false;$('tErr').textContent='';
   if(!$('shTerms').classList.contains('on')){closeSheets();setTimeout(()=>openSheet('shTerms'),120)}
 }

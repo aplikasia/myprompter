@@ -11,10 +11,12 @@ service cloud.firestore {
         && (!('termsAcceptedAt' in d) || d.termsAcceptedAt is timestamp);
     }
 
-    // Harga langganan: semua boleh baca, hanya admin boleh ubah
+    // Harga langganan dan Terma: semua boleh baca, hanya admin boleh ubah
     match /settings/{doc} {
       allow read: if true;
-      allow write: if isAdmin() && doc == 'pricing';
+      allow write: if isAdmin() && (doc == 'pricing'
+        || (doc == 'terms' && request.resource.data.body is string && request.resource.data.body.size() <= 60000
+            && request.resource.data.version is string && request.resource.data.version.size() <= 30));
     }
 
     // Senarai admin: tambah secara manual di Firebase Console
