@@ -316,6 +316,21 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 .spd .sep{width:1px;height:12px;background:currentColor;opacity:.35}
 #rd.cam .spd .clk,#rd.cam .spd .sep{display:none}
 .spd .clk{font-variant-numeric:tabular-nums}
+/* blok kawalan: panel hitam padat */
+#rd .rt{background:#06080f;border-bottom:1px solid rgba(255,255,255,.07);padding:calc(env(safe-area-inset-top) + 8px) 10px 8px;gap:6px}
+#rd .rt .glass{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);backdrop-filter:none;-webkit-backdrop-filter:none;color:#f3f5ff}
+#rd .rt .gb{width:40px;height:40px;border-radius:11px}#rd .rt .gb svg.i{width:20px;height:20px}
+#rd .rt .pill{height:40px;border-radius:11px;color:#f3f5ff}
+#rd .dock{left:0;right:0;bottom:0;transform:none;justify-content:center;gap:clamp(2px,2.5vw,16px);padding:30px 10px calc(env(safe-area-inset-bottom) + 10px);border-radius:0;background:#06080f;border:0;border-top:1px solid rgba(255,255,255,.07);box-shadow:0 -12px 30px rgba(0,0,0,.35);backdrop-filter:none;-webkit-backdrop-filter:none}
+#rd .db{width:44px;height:44px;border-radius:12px;color:#e9ecf8}
+#rd .db:hover{background:rgba(255,255,255,.08)}
+#rd .db.big{width:56px;height:56px;border-radius:16px;margin:0 4px;background:linear-gradient(145deg,#f6c85f,#e2a52b);color:#1c1300;box-shadow:0 6px 18px rgba(226,165,43,.25),inset 0 1px 0 rgba(255,255,255,.4)}#rd .db.big svg.i{width:24px;height:24px}
+#rd .db.rec{width:56px;height:56px;border-radius:50%;border-width:3px}#rd .db.rec span{width:36px;height:36px}#rd.recing .db.rec span{width:22px;height:22px;border-radius:6px}
+#rd .spd{z-index:5;bottom:calc(env(safe-area-inset-bottom) + 72px);background:none;border:0;backdrop-filter:none;-webkit-backdrop-filter:none;padding:0;font-size:11px;letter-spacing:.08em;color:rgba(233,236,248,.6)}
+#rd .spd b{font-size:11.5px;color:#fff}
+#rd::after{bottom:calc(env(safe-area-inset-bottom) + 98px);height:70px}
+#rd.cam .dock{background:rgba(6,8,15,.72)}#rd.cam .rt{background:rgba(6,8,15,.72)}
+#rd .mic.live,#rd #mic.live{color:#fff}
 /* editor */
 .abar{background:linear-gradient(180deg,rgba(2,13,38,0),var(--bg) 26%);padding-top:22px}
 .abar .btn{white-space:nowrap;padding:0 16px;font-size:15px}
