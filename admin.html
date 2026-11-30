@@ -30,7 +30,7 @@ header .t{flex:1}header b{display:block;font-size:19px;font-weight:800}header sp
 h1{font-size:clamp(26px,5vw,34px);margin:0 0 4px;font-weight:800;letter-spacing:-.02em;line-height:1.1}
 h2{font-size:17px;margin:0 0 12px;font-weight:800}
 .card{background:linear-gradient(180deg,var(--s1),rgba(11,23,52,.75));border:1px solid var(--ln);border-radius:20px;padding:20px;margin-top:16px}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:16px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:16px}
 .stat{background:var(--s1);border:1px solid var(--ln);border-radius:18px;padding:16px}
 .stat small{color:var(--mut);font-size:12.5px;font-weight:600}.stat b{display:block;font-size:clamp(22px,4vw,30px);font-weight:800;margin-top:4px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .stat b.g{color:var(--gold)}
@@ -95,7 +95,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tag.open{background:rgba(74,222,128,.15);color:var(--ok)}.tag.closed{background:rgba(255,255,255,.08);color:var(--mut)}
 .bk{display:none}
 @media(max-width:760px){.tkw{grid-template-columns:1fr}.tkw.sel .tkl{display:none}.tkw:not(.sel) .tkv{display:none}.bk{display:inline-flex}}
-@media(max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grid .stat:last-child{grid-column:1/-1}.two{grid-template-columns:1fr}
+@media(max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}
   .stack thead{display:none}.stack tr{display:grid;padding:10px 0;border-bottom:1px solid var(--ln)}.stack td{display:flow-root;border:0;padding:3px 0;padding-left:7.5em;text-align:left}
   .stack td::before{content:attr(data-l);float:left;width:7em;margin-left:-7.5em;color:var(--mut);font-size:12.5px}}
 </style>
@@ -121,6 +121,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
       <div class="stat"><small>Pelanggan aktif</small><b id="stAct">–</b></div>
       <div class="stat"><small>Kutipan 30 hari</small><b class="g" id="stRev">–</b></div>
       <div class="stat"><small>Jumlah pengguna</small><b id="stUsr">–</b></div>
+      <div class="stat"><small>Dalam percubaan</small><b id="stTr">–</b></div>
     </div>
 
     <div class="card" id="tkCard">
@@ -134,10 +135,14 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 
     <div class="card">
       <h2>Caj langganan</h2>
-      <div class="row"><div><b>Wajibkan Premium</b><small>Jika ditutup, semua pengguna boleh sunting di skrin bacaan secara percuma.</small></div><button class="sw" id="pEn" aria-label="Wajibkan Premium"></button></div>
+      <div class="row"><div><b>Wajibkan Premium</b><small>Jika ditutup, semua ciri Premium percuma untuk semua pengguna. Jika dibuka, pengguna tanpa langganan atau percubaan hanya dapat versi asas.</small></div><button class="sw" id="pEn" aria-label="Wajibkan Premium"></button></div>
       <div class="two">
         <div class="f"><label for="pM">Harga bulanan</label><div class="pre"><span>RM</span><input class="inp" id="pM" type="number" min="1" step="0.10" inputmode="decimal"></div></div>
         <div class="f"><label for="pMd">Tempoh bulanan (hari)</label><input class="inp" id="pMd" type="number" min="1" step="1" inputmode="numeric"></div>
+      </div>
+      <div class="two">
+        <div class="f"><label for="pT">Percubaan percuma (hari)</label><input class="inp" id="pT" type="number" min="0" max="90" step="1" inputmode="numeric"></div>
+        <div class="f" style="align-self:end"><p class="note" style="margin:0 0 6px">Sekali bagi setiap akaun, tanpa bayaran. Isi 0 untuk tutup percubaan.</p></div>
       </div>
       <div class="row" style="margin-top:14px"><div><b>Tawarkan pelan tahunan</b><small>Pengguna boleh pilih bayar setahun sekali.</small></div><button class="sw" id="pYe" aria-label="Tawarkan pelan tahunan"></button></div>
       <div class="two" id="yBox">
@@ -192,21 +197,22 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rm=n=>'RM'+Number(n||0).toFixed(2);
 const CFG=window.MP_CONFIG;
-const DEF={premiumEnabled:false,monthly:9.9,yearly:79,yearlyEnabled:true,monthlyDays:30,yearlyDays:365};
+const DEF={trialDays:7,premiumEnabled:false,monthly:9.9,yearly:79,yearlyEnabled:true,monthlyDays:30,yearlyDays:365};
 let FB=null,P={...DEF};
 function msg(id,t,ok){const m=$(id);m.textContent=t;m.className='msg '+(ok?'ok':'bad')}
 function loadJS(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)})}
 const sw=id=>$(id).classList.contains('on');
 ['pEn','pYe'].forEach(id=>$(id).onclick=()=>{$(id).classList.toggle('on');preview()});
-['pM','pMd','pY','pYd'].forEach(id=>$(id).oninput=preview);
+['pM','pMd','pY','pYd','pT'].forEach(id=>$(id).oninput=preview);
 function preview(){
   $('yBox').style.opacity=sw('pYe')?1:.4;
   const m=+$('pM').value,y=+$('pY').value;let h=`<div class="pv"><span>Bulanan · ${esc($('pMd').value||0)} hari</span><b>${rm(m)}</b></div>`;
   if(sw('pYe'))h+=`<div class="pv"><span>Tahunan · ${esc($('pYd').value||0)} hari${m>0&&y>0&&y<m*12?` · jimat ${Math.round((1-y/(m*12))*100)}%`:''}</span><b>${rm(y)}</b></div>`;
+  if(+$('pT').value>0)h+=`<div class="pv"><span>Percubaan percuma · sekali bagi setiap akaun</span><b>${esc($('pT').value)} hari</b></div>`;
   if(!sw('pEn'))h+=`<div class="pv"><span>Premium tidak diwajibkan: sunting percuma untuk semua</span></div>`;
   $('pv').innerHTML=h;
 }
-function fill(){$('pEn').classList.toggle('on',!!P.premiumEnabled);$('pYe').classList.toggle('on',!!P.yearlyEnabled);$('pM').value=P.monthly;$('pMd').value=P.monthlyDays;$('pY').value=P.yearly;$('pYd').value=P.yearlyDays;preview()}
+function fill(){$('pEn').classList.toggle('on',!!P.premiumEnabled);$('pYe').classList.toggle('on',!!P.yearlyEnabled);$('pM').value=P.monthly;$('pMd').value=P.monthlyDays;$('pY').value=P.yearly;$('pYd').value=P.yearlyDays;$('pT').value=P.trialDays==null?7:P.trialDays;preview()}
 
 async function init(){
   if(!CFG||!CFG.firebase||/ISI_/.test(CFG.firebase.apiKey||'ISI_')){msg('lErr','Firebase belum disambungkan. Isi fail config.js dahulu.');$('go').disabled=true;return}
@@ -236,6 +242,7 @@ async function load(){
   const now=firebase.firestore.Timestamp.now();
   FB.db.collection('users').where('premiumUntil','>',now).get().then(s=>$('stAct').textContent=s.size).catch(()=>$('stAct').textContent='–');
   FB.db.collection('users').get().then(s=>$('stUsr').textContent=s.size).catch(()=>{});
+  FB.db.collection('users').where('trialStart','>',firebase.firestore.Timestamp.fromMillis(Date.now()-(+P.trialDays||0)*86400000)).get().then(s=>$('stTr').textContent=s.size).catch(()=>$('stTr').textContent='–');
   const ps=await FB.db.collection('payments').orderBy('createdAt','desc').limit(100).get().catch(()=>null);
   if(!ps){$('tb').innerHTML='<tr><td colspan="5" class="empty">Rekod bayaran tidak dapat dibaca.</td></tr>';return}
   const since=Date.now()-30*86400000;let rev=0;
@@ -252,8 +259,9 @@ $('pSave').onclick=async()=>{
   if(!(md>=1))return msg('pMsg','Tempoh bulanan mesti sekurang-kurangnya 1 hari.');
   if(sw('pYe')&&!(y>=1))return msg('pMsg','Harga tahunan mesti sekurang-kurangnya RM1.');
   if(sw('pYe')&&!(yd>=1))return msg('pMsg','Tempoh tahunan mesti sekurang-kurangnya 1 hari.');
+  const td=Math.round(+$('pT').value);if(!(td>=0&&td<=90))return msg('pMsg','Hari percubaan mesti antara 0 dan 90.');
   $('pSave').disabled=true;
-  try{await FB.db.doc('settings/pricing').set({premiumEnabled:sw('pEn'),monthly:m,monthlyDays:md,yearlyEnabled:sw('pYe'),yearly:y||P.yearly,yearlyDays:yd||P.yearlyDays,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:FB.auth.currentUser.email},{merge:true});msg('pMsg','Caj disimpan.',true)}
+  try{await FB.db.doc('settings/pricing').set({trialDays:td,premiumEnabled:sw('pEn'),monthly:m,monthlyDays:md,yearlyEnabled:sw('pYe'),yearly:y||P.yearly,yearlyDays:yd||P.yearlyDays,updatedAt:firebase.firestore.FieldValue.serverTimestamp(),updatedBy:FB.auth.currentUser.email},{merge:true});msg('pMsg','Caj disimpan.',true)}
   catch(e){msg('pMsg','Tidak dapat simpan: '+e.message)}finally{$('pSave').disabled=false}
 };
 $('gGo').onclick=async()=>{

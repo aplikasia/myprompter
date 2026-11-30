@@ -35,8 +35,10 @@ service cloud.firestore {
         && request.resource.data.email.lower() == request.auth.token.email.lower();
       // Pengguna hanya boleh ubah nama, telefon dan persetujuan terma; status Premium dan e-mel dikunci
       allow update: if isAdmin() || (signedIn() && request.auth.uid == uid
-        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'phone', 'termsVersion', 'termsAcceptedAt'])
-        && validProfile(request.resource.data));
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['name', 'phone', 'termsVersion', 'termsAcceptedAt', 'trialStart'])
+        && validProfile(request.resource.data)
+        && (!request.resource.data.diff(resource.data).affectedKeys().hasAny(['trialStart'])
+            || (!('trialStart' in resource.data) && request.resource.data.trialStart == request.time)));
       allow delete: if false;
     }
 
