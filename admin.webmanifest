@@ -1,0 +1,18 @@
+{
+  "id": "./admin.html",
+  "name": "MyPrompter Admin",
+  "short_name": "MP Admin",
+  "description": "Panel kawalan langganan MyPrompter",
+  "lang": "ms",
+  "start_url": "./admin.html",
+  "scope": "./admin.html",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#020d26",
+  "theme_color": "#020d26",
+  "icons": [
+    {"src": "icon-192-v2.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512-v2.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-maskable-512-v2.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
