@@ -18,7 +18,7 @@
 <meta property="og:image" content="https://salehudin84-ctrl.github.io/mc-prompter/og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Inter:wght@400;700&family=Poppins:wght@400;700&family=Lato:wght@400;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Manrope:wght@800&family=Inter:wght@400;700&family=Poppins:wght@400;700&family=Lato:wght@400;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE: premium, tenang, yakin seperti peralatan studio siaran
    IDEA: konsol teleprompter pentas yang mahal, kaca gelap dan emas
@@ -37,7 +37,7 @@ svg.f{fill:currentColor;stroke:none}
 .wrap{max-width:760px;margin:0 auto;padding:0 max(5vw,18px)}
 .top{display:flex;align-items:center;gap:12px;padding:calc(env(safe-area-inset-top) + 18px) 0 18px}
 .logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,var(--pri),var(--pri2));display:grid;place-items:center;box-shadow:0 8px 24px rgba(91,124,255,.4),inset 0 1px 0 rgba(255,255,255,.3)}
-.lk{flex:1;height:68px;width:auto;max-width:calc(100% - 56px);object-fit:contain;object-position:left center;mix-blend-mode:lighten}
+.lk{flex:1;display:flex;align-items:center;gap:11px;min-width:0}.lk svg{flex:none}.lk b{display:block;font-family:Manrope,var(--ui);font-weight:800;font-size:21px;letter-spacing:-.02em;line-height:1.1}.lk b i{font-style:normal;color:var(--gold)}.lk small{display:block;font-size:12px;color:var(--mut);margin-top:2px}
 .brand{flex:1;line-height:1.1}.brand b{display:block;font-size:19px;font-weight:800;letter-spacing:-.01em}.brand span{font-size:12px;color:var(--mut)}
 .pro{font-size:11px;font-weight:800;letter-spacing:.08em;color:#2a1c00;background:linear-gradient(145deg,var(--gold),var(--gold2));padding:3px 8px;border-radius:6px;margin-left:6px;vertical-align:2px}
 .ib{width:44px;height:44px;border-radius:14px;background:var(--s2);border:1px solid var(--ln);display:grid;place-items:center;color:var(--ink);transition:background .15s,transform .1s}
@@ -235,7 +235,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 <section class="view on" id="vList">
   <div class="wrap">
     <div class="top">
-      <img class="lk" src="logo-myprompter.png" alt="MyPrompter, teleprompter untuk juruacara">
+      <div class="lk" role="img" aria-label="MyPrompter, teleprompter untuk juruacara"><svg width="42" height="42" viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" rx="27" fill="#0B1A3D"></rect><rect x="4.5" y="4.5" width="111" height="111" rx="23" fill="none" stroke="#E3B65A" stroke-opacity="0.5" stroke-width="1.5"></rect><rect x="45" y="22" width="30" height="52" rx="15" fill="#E3B65A"></rect><path d="M53.5 36h13M53.5 47h7M53.5 58h11" stroke="#0B1A3D" stroke-width="4" stroke-linecap="round"></path><path d="M35 56v4a25 25 0 0 0 50 0v-4" fill="none" stroke="#F3F1EA" stroke-width="5" stroke-linecap="round"></path><path d="M60 85v12M47 98h26" stroke="#F3F1EA" stroke-width="5" stroke-linecap="round"></path></svg><span><b><i>My</i>Prompter</b><small>Teleprompter untuk juruacara</small></span></div>
       <button class="ib" id="accB" aria-label="Akaun" data-i="user"></button>
       <button class="ib" id="setA" aria-label="Tetapan paparan" data-i="adj"></button>
     </div>
