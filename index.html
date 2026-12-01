@@ -1071,9 +1071,14 @@ window.addEventListener('resize',()=>{if($('rd').classList.contains('on')){apply
 /* sheets */
 function openSheet(id){$('dim').classList.add('on');$(id).classList.add('on')}
 function closeSheets(){$('dim').classList.remove('on');document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('on'))}
-/* butang Back telefon: tutup lapisan atas dahulu, bukan keluar app */
+/* butang Back telefon: tutup lapisan atas dahulu; keluar app hanya dari halaman depan */
 let bkExitT=0;
-function bkPush(){try{history.pushState({mpb:1},'')}catch(e){}}
+const bkSt=()=>(history.state&&history.state.mp)||0;
+function bkPush(n){try{history.pushState({mp:n},'')}catch(e){}}
+function bkLayer(){return !!(document.querySelector('.sheet.on')||($('fxBar')&&$('fxBar').classList.contains('on'))||$('rd').classList.contains('on')||$('vEdit').classList.contains('on'))}
+/* bila skrin dalam dibuka (melalui tekanan pengguna), tambah satu entri lagi supaya Back tak terlepas keluar */
+function bkArm(){if(bkLayer()&&bkSt()===1)bkPush(2)}
+document.addEventListener('click',()=>setTimeout(bkArm,0),true);
 function bkStep(){
   const sh=[...document.querySelectorAll('.sheet.on')];
   if(sh.length){
@@ -1084,15 +1089,24 @@ function bkStep(){
   if($('fxBar')&&$('fxBar').classList.contains('on')&&typeof fxOpen==='function'){fxOpen(false);return true}
   if($('rd').classList.contains('on')){
     if(editing){exitEdit(true);return true}
-    if(camOn){$('cOff').click();return true}
+    if(camOn){
+      /* tiada dialog confirm di sini: rakaman dihentikan dan video terus dibuka untuk disimpan */
+      if(camRec&&camRec.state!=='inactive')recStop();
+      closeSheets();camExit();return true}
     closeRead();return true}
   if($('vEdit').classList.contains('on')){$('edBack').click();return true}
   return false}
-window.addEventListener('popstate',e=>{
-  if(bkStep()){bkPush();return}
+window.addEventListener('popstate',()=>{
+  const st=bkSt();
+  if(bkStep()){
+    if(st<1)bkPush(1);
+    if(bkLayer()&&bkSt()<2)bkPush(2);
+    return}
+  if(st>=1){bkExitT=Date.now();toast('Tekan Back sekali lagi untuk keluar');return}
   if(Date.now()-bkExitT<2000){history.back();return}
-  bkExitT=Date.now();toast('Tekan Back sekali lagi untuk keluar');bkPush()});
-bkPush();
+  bkExitT=Date.now();toast('Tekan Back sekali lagi untuk keluar');bkPush(1)});
+try{if(!bkSt())history.replaceState({mp:0},'')}catch(e){}
+if(bkSt()<1)bkPush(1);
 $('dim').onclick=()=>{closeSheets();if(typeof checkTerms==='function')setTimeout(checkTerms,200)};document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeSheets);
 $('rdSet').onclick=()=>{pause();openSheet('shSet')};$('setA').onclick=()=>openSheet('shSet');
 $('segB').onclick=e=>{e.stopPropagation();if(editing)return;pause();renderSegs();openSheet('shSeg')};
@@ -1682,7 +1696,7 @@ $('tOut').onclick=()=>{closeSheets();FB.auth.signOut();toast('Anda telah log kel
 let returnDone=false;
 async function handleReturn(){
   if(returnDone||!user)return;const q=new URLSearchParams(location.search);const pid=q.get('order_id');if(!pid||!q.get('billcode'))return;
-  returnDone=true;history.replaceState(null,'',location.pathname);
+  returnDone=true;history.replaceState(history.state,'',location.pathname);
   if(q.get('status_id')==='3'){toast('Pembayaran tidak berjaya');return}
   toast('Mengesahkan pembayaran…');
   try{const r=await payApi('/verify',{paymentId:pid});
