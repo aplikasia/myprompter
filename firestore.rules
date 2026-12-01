@@ -93,5 +93,41 @@ service cloud.firestore {
       allow read: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid);
       allow write: if false;
     }
+
+    // ===== AddMath (aplikasia.github.io/addmath) =====
+    function amUserOk(d) {
+      return d.keys().hasOnly(['name', 'form', 'taught', 'skills', 'streak', 'classCode', 'teacher', 'createdAt', 'updatedAt'])
+        && d.name is string && d.name.size() <= 60
+        && d.form in [4, 5]
+        && (!('classCode' in d) || (d.classCode is string && d.classCode.size() <= 6))
+        && (!('teacher' in d) || d.teacher is bool)
+        && (!('skills' in d) || d.skills.size() <= 200);
+    }
+    match /am_users/{uid} {
+      allow read, delete: if signedIn() && request.auth.uid == uid;
+      allow create, update: if signedIn() && request.auth.uid == uid && amUserOk(request.resource.data);
+    }
+    match /am_classes/{code} {
+      allow get: if signedIn();
+      allow list: if signedIn() && resource.data.teacher == request.auth.uid;
+      allow create: if signedIn() && code.matches('^[A-Z0-9]{6}$')
+        && request.resource.data.keys().hasOnly(['teacher', 'name', 'createdAt'])
+        && request.resource.data.teacher == request.auth.uid
+        && request.resource.data.name is string && request.resource.data.name.size() <= 60;
+      allow update: if signedIn() && resource.data.teacher == request.auth.uid
+        && request.resource.data.teacher == request.auth.uid
+        && request.resource.data.keys().hasOnly(['teacher', 'name', 'createdAt']);
+      allow delete: if signedIn() && resource.data.teacher == request.auth.uid;
+      match /members/{uid} {
+        allow read: if signedIn() && (request.auth.uid == uid
+          || get(/databases/$(database)/documents/am_classes/$(code)).data.teacher == request.auth.uid);
+        allow create, update: if signedIn() && request.auth.uid == uid
+          && exists(/databases/$(database)/documents/am_classes/$(code))
+          && request.resource.data.keys().hasOnly(['name', 'form', 'ch', 'weak', 'updatedAt'])
+          && request.resource.data.name is string && request.resource.data.name.size() <= 60;
+        allow delete: if signedIn() && (request.auth.uid == uid
+          || get(/databases/$(database)/documents/am_classes/$(code)).data.teacher == request.auth.uid);
+      }
+    }
   }
 }
