@@ -784,6 +784,7 @@ const tx=$('tx'),vw=$('vw'),mk=$('mk');
 let voiceOn=false,editing=false,kCache=new Map(),kLast=null,ps=[],segs=[],y=0,run=false,last=0,el=0,lock=null,cdT=null,curSeg=-1;
 function parse(body){
   segs=[];let h='';
+  body=fixHeads(body||'');
   body.split(/\r?\n/).forEach(raw=>{const l=raw.trim();if(!l)return;
     if(l.startsWith('#')){const t=l.replace(/^#+\s*/,'');segs.push(t);h+=`<p class="hd" data-s="${segs.length-1}">${esc(t)}</p>`}
     else if(/^\[.*\]$/.test(l))h+=`<p class="nt">${esc(l)}</p>`;
@@ -1125,7 +1126,7 @@ tx.addEventListener('keydown',e=>{
     const np=document.createElement('p');np.appendChild(tail.extractContents());if(!np.textContent)np.innerHTML='<br>';p.after(np);if(!p.textContent)p.innerHTML='<br>';
     const c=document.createRange();c.setStart(np,0);c.collapse(true);sel.removeAllRanges();sel.addRange(c);markCur();np.scrollIntoView({block:'nearest'})}
 });
-tx.addEventListener('paste',e=>{if(!editing)return;e.preventDefault();const t=(e.clipboardData||window.clipboardData).getData('text/plain');
+tx.addEventListener('paste',e=>{if(!editing)return;e.preventDefault();let t=(e.clipboardData||window.clipboardData).getData('text/plain');if(/\n/.test(t))t=fixHeads(t.replace(/^```[a-z]*\n?|```$/gim,''));
   const lines=t.replace(/\r/g,'').split('\n');document.execCommand('insertText',false,lines[0]);
   let p=curP();for(const l of lines.slice(1)){const np=document.createElement('p');const x=l.trim();if(x.startsWith('#')){np.className='hd';np.textContent=x.replace(/^#+\s*/,'')}else if(/^\[.*\]$/.test(x)){np.className='nt';np.textContent=x}else np.textContent=l;if(p){p.after(np);p=np}else tx.appendChild(np)}});
 $('rdEdit').onclick=e=>{e.stopPropagation();if(isPremium())enterEdit();else{pause();openPay()}};
@@ -1142,6 +1143,22 @@ $('oAI').onclick=()=>{closeSheets();setTimeout(()=>{openSheet('shAI');aiAvail()}
 $('oUp').onclick=()=>{$('upErr').textContent='';$('fileIn').value='';$('fileIn').click()};
 const loaded={};
 function loadJS(src){return loaded[src]||(loaded[src]=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=src;sc.onload=ok;sc.onerror=()=>{delete loaded[src];no(new Error('load'))};document.head.appendChild(sc)}))}
+function fixHeads(t){
+  let L=t.replace(/\r/g,'').split('\n');const had=L.some(l=>/^\s*#/.test(l));
+  L=L.map(l=>{const x=l.trim();let m;
+    if((m=x.match(/^\*\*([^*]+?)\*\*:?$/))&&!/^\[/.test(m[1]))return '# '+m[1].replace(/:$/,'').trim();
+    if(m=x.match(/^={2,}\s*(.+?)\s*={2,}$/))return '# '+m[1];
+    if(m=x.match(/^(?:segmen|bahagian|babak|slot|acara|sesi)\s*\d+\s*[:.\-–—]\s*(.+)$/i))return '# '+m[1].trim();
+    return l});
+  if(had)return L.join('\n');
+  return L.map((l,i)=>{const x=l.trim();
+    if(!x||x.length>70||/^[\[#]/.test(x)||/[.,!?;:"'”)\]]$/.test(x)||/^(assalam|salam|bismillah|alhamdulillah|selamat|yang\s|tuan|puan|dato|datuk|para|hadirin|terima)/i.test(x))return l;
+    const w=x.replace(/^\d+[.)]\s*/,'').split(/\s+/);if(w.length>8)return l;
+    const big=w.filter(s=>s.replace(/[^\p{L}]/gu,'').length>3);if(!big.length)return l;
+    if(!big.every(s=>/^[\p{Lu}0-9("']/u.test(s)))return l;
+    const prev=i>0?L[i-1].trim():'',next=(L.slice(i+1).find(z=>z.trim())||'').trim();
+    if(next&&(i===0||!prev||/^\[.*\]$/.test(prev)))return '# '+x.replace(/^\d+[.)]\s*/,'');
+    return l}).join('\n')}
 function tidy(t){return t.replace(/\r/g,'').replace(/^\s*#{1,6}\s+/gm,'# ').replace(/\n{3,}/g,'\n\n').trim()}
 async function readDocx(f){
   await loadJS('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');
@@ -1197,16 +1214,22 @@ Panjang: ${segv('len')}
 Pantun: ${$('aiPantun').classList.contains('on')?'selitkan 1 hingga 3 pantun yang sesuai, terutama di pembukaan dan penutup':'jangan guna pantun'}
 ${v('aiNote')?'Arahan tambahan: '+v('aiNote'):''}
 
-FORMAT WAJIB (ikut dengan tepat, kerana skrip dipaparkan dalam app teleprompter):
-- Setiap segmen bermula dengan baris "# Nama segmen", contohnya "# Pembukaan".
-- Arahan pentas yang tidak dibaca, letak dalam kurungan siku pada baris sendiri, contohnya "[Tunggu tetamu duduk]" atau "[Isyarat kepada DJ: lagu masuk]".
-- Setiap ayat atau rangkap yang dibaca MC berada pada baris sendiri, pendek dan mudah dibaca kuat.
-- Pantun ditulis empat baris, satu baris setiap kerat.
-- Mulakan dengan salam dan sapaan protokol, akhiri dengan penutup dan ucapan terima kasih.
-- Jangan tulis tajuk dokumen, penjelasan, markdown lain, huruf tebal atau senarai bertitik. Hanya skrip.`;
+FORMAT WAJIB (ikut dengan tepat, kerana skrip dipaparkan dalam app teleprompter yang bergerak mengikut suara MC):
+1. Tulis SELURUH skrip di dalam SATU blok kod (mula dengan baris ```text dan tamat dengan ```), supaya simbol # tidak hilang semasa disalin.
+2. Setiap tajuk segmen berada pada baris sendiri dan WAJIB bermula dengan "# " (pagar dan satu jarak), contohnya:
+# Pembukaan
+# Ketibaan Tetamu dan Persediaan Majlis
+Tajuk tidak dibaca oleh MC; app akan melangkaunya.
+3. Arahan pentas yang tidak dibaca diletakkan dalam kurungan siku pada baris sendiri, contohnya:
+[Tunggu semua tetamu duduk]
+[Isyarat kepada DJ: lagu masuk]
+4. Ayat yang dibaca MC ditulis biasa, satu ayat atau satu rangkap pada setiap baris, pendek dan mudah dibaca kuat. Jangan letak # atau [ ] pada ayat yang dibaca.
+5. Pantun ditulis empat baris, satu kerat setiap baris.
+6. Mulakan dengan salam dan sapaan protokol, akhiri dengan penutup dan ucapan terima kasih.
+7. Jangan guna huruf tebal (**), nombor senarai, titik senarai, emoji, garis pemisah atau tajuk dokumen. Jangan tulis apa-apa penjelasan di luar blok kod. Hanya skrip.`;
 }
 function aiShow(t){const o=$('aiOut');o.classList.add('on');o.innerHTML=t.split('\n').map(l=>{const x=l.trim();return x.startsWith('#')?`<span class="h">${esc(x.replace(/^#+\s*/,''))}</span>`:/^\[.*\]$/.test(x)?`<span class="n">${esc(x)}</span>`:esc(l)}).join('\n');o.scrollTop=o.scrollHeight}
-function aiClean(t){return tidy(t.replace(/^```[a-z]*\n?|```$/gim,'').replace(/\*\*/g,'').replace(/^\s*[-*•]\s+/gm,''))}
+function aiClean(t){return tidy(fixHeads(t.replace(/^```[a-z]*\n?|```$/gim,'')).replace(/\*\*/g,'').replace(/^\s*[-*•]\s+/gm,''))}
 async function aiGen(){
   if(aiBusy){aiCtl&&aiCtl.abort();return}
   if(!sampleFn&&!window.mpAI){aiAvail();return}
