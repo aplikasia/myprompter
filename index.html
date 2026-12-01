@@ -1267,15 +1267,23 @@ const norm=w=>w.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[
 const same=(a,b)=>a===b||(a.length>=4&&b.length>=4&&a.slice(0,4)===b.slice(0,4)&&Math.abs(a.length-b.length)<=3);
 function vBuild(){vWords=[...tx.querySelectorAll('p:not(.hd):not(.nt) .w')].map(el=>({el,t:norm(el.textContent),p:el.closest('p')})).filter(w=>w.t);vWords.forEach((w,i)=>w.i=i);
   const m=markY()+y;vPtr=Math.max(0,vWords.findIndex(w=>w.p.offsetTop+w.el.offsetTop>=m-4));if(vPtr<0)vPtr=0}
+let vJump=null;
 function vMatch(heard){
   if(!heard.length||!vWords.length)return;
-  const H=heard.slice(-6);let best=-1,bs=0;
-  const lo=Math.max(0,vPtr-4),hi=Math.min(vWords.length-1,vPtr+40);
-  for(let j=lo;j<=hi;j++){let i=j,sc=0;
-    for(let r=H.length-1;r>=0&&i>=0;r--){for(let k=0;k<3&&i-k>=0;k++){if(same(H[r],vWords[i-k].t)){sc+=1+(k===0?.2:0);i=i-k-1;break}}}
-    if(sc>bs+.01||(Math.abs(sc-bs)<.01&&best>=0&&Math.abs(j-vPtr)<Math.abs(best-vPtr))){bs=sc;best=j}}
-  const need=H.length>=2?2:1.2;
-  if(best>=0&&bs>=need&&!(best<vPtr-1&&bs<3)){vPtr=best+1;vLastHeard=Date.now();vFollow()}
+  const H=heard.slice(-6);let best=-1,bs=-1,braw=0;
+  const lo=Math.max(0,vPtr-2),hi=Math.min(vWords.length-1,vPtr+30);
+  for(let j=lo;j<=hi;j++){let i=j,sc=0,hit=0;
+    for(let r=H.length-1;r>=0&&i>=0;r--){for(let k=0;k<3&&i-k>=0;k++){if(same(H[r],vWords[i-k].t)){sc+=1+(k===0?.2:0);hit++;i=i-k-1;break}}}
+    if(!hit||!same(H[H.length-1],vWords[j].t)&&!(j>0&&same(H[H.length-1],vWords[j-1].t)))continue;
+    const d=j-vPtr,adj=sc-(d>8?0.6+(d-8)*0.08:Math.abs(d)*0.03);
+    if(adj>bs){bs=adj;best=j;braw=sc}}
+  if(best<0)return;
+  const d=best-vPtr;
+  if(d>=-2&&d<=8){if(braw>=(H.length>=2?1.9:1.2)){vJump=null;vPtr=Math.max(vPtr,best+1);vLastHeard=Date.now();vFollow()}return}
+  // lompatan jauh: perlu padanan kuat (4+ perkataan berturut) dan disahkan dua kali
+  if(braw<4){vJump=null;return}
+  if(vJump&&Math.abs(vJump.j-best)<=3&&Date.now()-vJump.t<4000){vJump=null;vPtr=best+1;vLastHeard=Date.now();vFollow()}
+  else vJump={j:best,t:Date.now()};
 }
 function vFollow(){const w=vWords[Math.min(vPtr,vWords.length-1)];if(!w)return;const top=w.el.offsetTop;vTarget=top-markY();if(!vRaf)vRaf=requestAnimationFrame(vAnim)}
 function vAnim(){vRaf=0;if(!voiceOn)return;const d=vTarget-y;if(Math.abs(d)>0.5){y+=d*0.12;upd();vRaf=requestAnimationFrame(vAnim)}else{y=vTarget;upd()}}
