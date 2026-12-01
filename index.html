@@ -1067,6 +1067,28 @@ window.addEventListener('resize',()=>{if($('rd').classList.contains('on')){apply
 /* sheets */
 function openSheet(id){$('dim').classList.add('on');$(id).classList.add('on')}
 function closeSheets(){$('dim').classList.remove('on');document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('on'))}
+/* butang Back telefon: tutup lapisan atas dahulu, bukan keluar app */
+let bkExitT=0;
+function bkPush(){try{history.pushState({mpb:1},'')}catch(e){}}
+function bkStep(){
+  const sh=[...document.querySelectorAll('.sheet.on')];
+  if(sh.length){
+    if($('shTerms').classList.contains('on'))return true;
+    if($('shTk').classList.contains('on')&&!$('tkBk').hidden){$('tkBk').click();return true}
+    if($('shVid').classList.contains('on')){toast('Pilih Simpan, Kongsi atau X untuk buang video');return true}
+    closeSheets();if(typeof fxOpen==='function'&&$('fxBar')&&$('fxBar').classList.contains('on'))fxOpen(false);return true}
+  if($('fxBar')&&$('fxBar').classList.contains('on')&&typeof fxOpen==='function'){fxOpen(false);return true}
+  if($('rd').classList.contains('on')){
+    if(editing){exitEdit(true);return true}
+    if(camOn){$('cOff').click();return true}
+    closeRead();return true}
+  if($('vEdit').classList.contains('on')){$('edBack').click();return true}
+  return false}
+window.addEventListener('popstate',e=>{
+  if(bkStep()){bkPush();return}
+  if(Date.now()-bkExitT<2000){history.back();return}
+  bkExitT=Date.now();toast('Tekan Back sekali lagi untuk keluar');bkPush()});
+bkPush();
 $('dim').onclick=()=>{closeSheets();if(typeof checkTerms==='function')setTimeout(checkTerms,200)};document.querySelectorAll('[data-close]').forEach(b=>b.onclick=closeSheets);
 $('rdSet').onclick=()=>{pause();openSheet('shSet')};$('setA').onclick=()=>openSheet('shSet');
 $('segB').onclick=e=>{e.stopPropagation();if(editing)return;pause();renderSegs();openSheet('shSeg')};
