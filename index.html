@@ -227,7 +227,8 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 .save{font-size:10.5px;font-weight:800;color:#271a00;background:var(--gold);padding:2px 7px;border-radius:5px;margin-left:6px;vertical-align:2px}
 .secure{display:flex;align-items:center;justify-content:center;gap:6px;color:var(--mut);font-size:12.5px;margin-top:10px;text-align:center}
 .secure svg.i{width:15px;height:15px}
-#camV,#camC,#camSh,#recT,#camFlip,#recB{display:none}
+#camV,#camC,#camSh,#recT,#camFlip,#recB,#fxB{display:none}
+#rd.cam #fxB{display:grid}#rd.cam #fxB.on{background:rgba(246,200,95,.9);color:#1c1300}
 #rd.cam{background:#000}#rd.cam::before{display:none}
 #rd.cam #camV{display:block;position:absolute;left:0;top:0;width:2px;height:2px;opacity:0;pointer-events:none}
 #rd.cam #camC{display:block;position:absolute;z-index:0;background:#000}
@@ -308,6 +309,13 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 .chips i{display:grid;place-items:center;width:56px;height:56px;border-radius:16px;border:2px solid transparent;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12);font-style:normal}
 .chips i.up{background:var(--s2);font-size:24px;color:var(--ink);font-weight:400}
 .chips button.on{color:var(--ink)}.chips button.on i{border-color:var(--gold)}
+.fxbar{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 98px);z-index:6;display:none;padding:10px 12px 8px;background:rgba(6,8,15,.9);border-top:1px solid rgba(255,255,255,.08);color:#f3f5ff}
+#rd.cam .fxbar.on{display:block}
+.fxp[hidden]{display:none!important}
+.fxt{display:flex;gap:6px;margin-bottom:8px}.fxt button{height:32px;padding:0 14px;border-radius:999px;font-size:12.5px;font-weight:800;color:#9aa5cc;background:rgba(255,255,255,.06)}
+.fxt button.on{background:#f6c85f;color:#1c1300}.fxt .fxx{margin-left:auto;width:32px;padding:0}
+.fxbar .chips button{width:60px;color:#c9d0ea}.fxbar .chips i{width:48px;height:48px;border-radius:14px}.fxbar .chips button.on{color:#fff}
+.fxbar .rr{min-height:44px}.fxbar .rr .l{font-size:13px;width:96px}.fxbar .rr+.rr{border-top:1px solid rgba(255,255,255,.07)}
 .shr2{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.shr2 .btn{padding:0 6px;font-size:14px;height:46px}
 .locs{display:flex;gap:6px;margin-top:5px;flex-wrap:wrap}
 .loc{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 8px;border-radius:999px;font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
@@ -438,6 +446,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
     <button class="pill glass" id="segB" aria-label="Senarai segmen"><span data-i="list"></span><span class="tx2" id="seg">Pembukaan</span></button>
     <button class="pill glass" id="recT" aria-label="Jeda rakaman"><span class="rdot"></span><span id="recTx">00:00</span></button>
     <button class="gb glass" id="camFlip" aria-label="Tukar kamera" data-i="flip"></button>
+    <button class="gb glass" id="fxB" aria-label="Latar, penapis dan tetapan skrip" data-i="spark"></button>
     <button class="gb glass" id="camB" aria-label="Mod video" data-i="video"></button>
     <button class="gb glass rmode" id="rdEdit" aria-label="Sunting skrip" data-i="edit"></button>
     <button class="gb glass rmode" id="rdSet" aria-label="Tetapan" data-i="adj"></button>
@@ -457,6 +466,16 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
     <button class="db" id="next" aria-label="Segmen seterusnya" data-i="next"></button>
     <button class="db" id="fast" aria-label="Laju" data-i="plus"></button>
     <button class="db" id="mic" aria-label="Skrip ikut suara" data-i="mic"></button>
+  </div>
+  <div class="fxbar" id="fxBar">
+    <div class="fxt"><button data-p="bg" class="on">Latar</button><button data-p="fx">Penapis</button><button data-p="tx">Skrip</button><button class="fxx" id="fxClose" aria-label="Tutup">✕</button></div>
+    <div class="fxp chips" data-p="bg" id="qBg"></div>
+    <div class="fxp chips" data-p="fx" id="qFx" hidden></div>
+    <div class="fxp" data-p="tx" hidden>
+      <div class="rr"><span class="l">Saiz huruf</span><input type="range" id="qSize" min="18" max="64" step="1" aria-label="Saiz huruf"><span class="v" id="qSizeV"></span></div>
+      <div class="rr"><span class="l">Kegelapan</span><input type="range" id="qDim" min="0" max="60" step="5" aria-label="Kegelapan latar"><span class="v" id="qDimV"></span></div>
+      <div class="rr"><span class="l">Baris bacaan</span><input type="range" id="qMark" min="8" max="45" step="1" aria-label="Kedudukan baris"><span class="v" id="qMarkV"></span></div>
+    </div>
   </div>
   <div id="cd"><span id="cdn">3</span></div>
 </div>
@@ -888,7 +907,7 @@ async function camStart(){
 }
 function camRelease(){vadStop();if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}camV.srcObject=null}
 function camExit(quiet){
-  if(!camOn)return;camLoopOn=false;camRelease();camOn=false;$('rd').classList.remove('cam','recing','recpause');
+  if(!camOn)return;fxOpen(false);camLoopOn=false;camRelease();camOn=false;$('rd').classList.remove('cam','recing','recpause');
   if(camCdT){clearInterval(camCdT);camCdT=null;$('cd').classList.remove('on')}
   if($('rd').classList.contains('on'))applyStyle();
 }
@@ -962,14 +981,24 @@ function camFxApply(){
   else if(needSeg()&&segFail){segFail=false;camFxApply()}
 }
 function camChips(){
-  document.querySelectorAll('#cBg button').forEach(b=>b.classList.toggle('on',b.dataset.v===(C.bg||'none')));
-  document.querySelectorAll('#cFx button').forEach(b=>b.classList.toggle('on',b.dataset.v===(C.fx||'none')));
+  document.querySelectorAll('#cBg button,#qBg button').forEach(b=>b.classList.toggle('on',b.dataset.v===(C.bg||'none')));
+  document.querySelectorAll('#cFx button,#qFx button').forEach(b=>b.classList.toggle('on',b.dataset.v===(C.fx||'none')));
 }
-$('cBg').onclick=e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.v==='img'){$('cBgFile').value='';$('cBgFile').click();return}
-  C.bg=b.dataset.v;bgKey='';camSaveC();camChips();if(camOn)camFxApply()};
+function setBg(v){if(v==='img'){$('cBgFile').value='';$('cBgFile').click();return}C.bg=v;bgKey='';camSaveC();camChips();if(camOn)camFxApply()}
+function setFx(v){C.fx=v;camSaveC();camChips()}
+$('qBg').innerHTML=$('cBg').innerHTML;$('qFx').innerHTML=$('cFx').innerHTML;
+[['cBg',setBg],['qBg',setBg],['cFx',setFx],['qFx',setFx]].forEach(([id,fn])=>$(id).onclick=e=>{e.stopPropagation();const b=e.target.closest('button');if(b)fn(b.dataset.v)});
+function fxSync(){$('qSize').value=S.size;$('qSizeV').textContent=S.size+'px';$('qDim').value=C.dim;$('qDimV').textContent=C.dim+'%';$('qMark').value=C.mark;$('qMarkV').textContent=C.mark+'%';['qSize','qDim','qMark'].forEach(i=>fill($(i)))}
+function fxOpen(on){$('fxBar').classList.toggle('on',on);$('fxB').classList.toggle('on',on);if(on){camChips();fxSync()}}
+$('fxB').onclick=e=>{e.stopPropagation();fxOpen(!$('fxBar').classList.contains('on'))};
+$('fxClose').onclick=e=>{e.stopPropagation();fxOpen(false)};
+$('fxBar').addEventListener('click',e=>e.stopPropagation());
+$('fxBar').querySelectorAll('.fxt [data-p]').forEach(b=>b.onclick=e=>{e.stopPropagation();$('fxBar').querySelectorAll('.fxt [data-p]').forEach(x=>x.classList.toggle('on',x===b));$('fxBar').querySelectorAll('.fxp').forEach(p=>p.hidden=p.dataset.p!==b.dataset.p)});
+$('qSize').oninput=e=>{S.size=+e.target.value;applyStyle();fxSync()};
+$('qDim').oninput=e=>{C.dim=+e.target.value;camSaveC();$('rd').style.setProperty('--camdim',C.dim/100);fxSync()};
+$('qMark').oninput=e=>{C.mark=+e.target.value;camSaveC();applyStyle();fxSync()};
 $('cBgFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{bgUser=await createImageBitmap(f);C.bg='img';bgKey='';camSaveC();camChips();if(camOn)camFxApply()}catch(x){toast('Gambar tidak dapat dibuka.')}};
-$('cFx').onclick=e=>{const b=e.target.closest('button');if(!b)return;C.fx=b.dataset.v;camSaveC();camChips()};
+
 const fmtT=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');
 function recStart(){
   if(!camStream){toast('Kamera belum sedia.');return}
