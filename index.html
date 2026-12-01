@@ -322,6 +322,7 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 .fxt button.on{background:#f6c85f;color:#1c1300}.fxt .fxx{margin-left:auto;width:32px;padding:0}
 .fxbar .chips button{width:60px;color:#c9d0ea}.fxbar .chips i{width:48px;height:48px;border-radius:14px}.fxbar .chips button.on{color:#fff}
 .fxbar .rr{min-height:44px}.fxbar .rr .l{font-size:13px;width:96px}.fxbar .rr+.rr{border-top:1px solid rgba(255,255,255,.07)}
+#aiAct .btn{white-space:nowrap;padding:0 10px;font-size:14.5px}
 .shr2{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}.shr2 .btn{padding:0 6px;font-size:14px;height:46px}
 .locs{display:flex;gap:6px;margin-top:5px;flex-wrap:wrap}
 .loc{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 8px;border-radius:999px;font-size:10.5px;font-weight:800;letter-spacing:.04em;text-transform:uppercase}
@@ -544,12 +545,16 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
   <div class="rng" style="margin-top:14px"><div class="rr"><span class="l" style="width:auto">Selitkan pantun</span><button class="sw on" id="aiPantun" aria-label="Selitkan pantun"></button></div></div>
   <label class="fl" for="aiNote">Arahan tambahan (pilihan)</label>
   <input class="inp" id="aiNote" placeholder="Ada cabutan bertuah selepas jamuan">
+  <div class="fb gpt on" id="aiIn">
+    <b class="gh">Pilihan 1: Jana terus dalam app</b>
+    <p style="margin:2px 0 0;color:#cfd5e8">Skrip dijana oleh AI Google Gemini, terus di sini. Percuma, perlu log masuk. <span id="aiLeft"></span></p>
+    <button class="btn g" id="aiGo" style="width:100%;margin-top:12px"><span data-i="spark"></span><span id="aiGoT">Jana skrip</span></button>
+  </div>
   <p class="err" id="aiErr"></p>
-  <button class="btn g" id="aiGo" style="width:100%;margin-top:4px"><span data-i="spark"></span><span id="aiGoT">Jana skrip</span></button>
   <div class="aiout" id="aiOut" aria-live="polite"></div>
   <div class="row2" id="aiAct" style="display:none"><button class="btn o" id="aiRe"><span data-i="refresh"></span>Jana semula</button><button class="btn p" id="aiUse"><span data-i="check"></span>Guna skrip ini</button></div>
   <div class="fb gpt" id="aiFb">
-    <b class="gh">Jana dengan ChatGPT, percuma</b>
+    <b class="gh">Pilihan 2: Guna ChatGPT</b>
     <ol class="gst">
       <li><span>Tekan <b>Buka ChatGPT</b>. Arahan lengkap dihantar terus ke ChatGPT.</span></li>
       <li><span>Bila skrip siap, tekan ikon <b>Salin</b> di bawah jawapan ChatGPT.</span></li>
@@ -1173,7 +1178,7 @@ $('fileIn').onchange=async e=>{const f=e.target.files[0];if(!f)return;const name
 /* AI */
 let sampleFn=null,aiCtl=null,aiText='',aiBusy=false;
 (async()=>{try{if(window.claude&&typeof claude.use==='function'){sampleFn=await claude.use('sample')}}catch(e){sampleFn=null}aiAvail()})();
-function aiAvail(){$('aiFb').classList.toggle('on',!sampleFn);$('aiGo').style.display=sampleFn?'':'none'}
+function aiAvail(){const inApp=!!sampleFn||!!(window.mpAI&&LIVE);$('aiIn').classList.toggle('on',inApp);$('aiFb').classList.add('on')}
 document.querySelectorAll('.segx').forEach(g=>g.onclick=e=>{const b=e.target.closest('button');if(!b)return;g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b))});
 $('aiPantun').onclick=()=>$('aiPantun').classList.toggle('on');
 const segv=k=>{const b=document.querySelector(`.segx[data-a="${k}"] button.on`);return b?b.dataset.v:''};
@@ -1204,17 +1209,19 @@ function aiShow(t){const o=$('aiOut');o.classList.add('on');o.innerHTML=t.split(
 function aiClean(t){return tidy(t.replace(/^```[a-z]*\n?|```$/gim,'').replace(/\*\*/g,'').replace(/^\s*[-*•]\s+/gm,''))}
 async function aiGen(){
   if(aiBusy){aiCtl&&aiCtl.abort();return}
-  if(!sampleFn){aiAvail();return}
+  if(!sampleFn&&!window.mpAI){aiAvail();return}
+  if(!sampleFn&&window.mpAINeedLogin&&mpAINeedLogin())return;
   $('aiErr').textContent='';$('aiRe').style.display='';aiBusy=true;aiCtl=new AbortController();$('aiGoT').textContent='Henti';$('aiAct').style.display='none';
   $('aiGo').querySelector('svg')?.replaceWith(Object.assign(document.createElement('span'),{className:'busy'}));
   aiShow('AI sedang menulis skrip…');
-  try{const r=await sampleFn(aiPrompt(),{signal:aiCtl.signal,modelTier:'default',cache:false,onText:({text})=>{if(text)aiShow(text)}});
-    aiText=aiClean(r.text||'');if(!aiText)throw{code:'empty'};aiShow(aiText);$('aiAct').style.display='flex';
+  try{const r=sampleFn?await sampleFn(aiPrompt(),{signal:aiCtl.signal,modelTier:'default',cache:false,onText:({text})=>{if(text)aiShow(text)}}):await mpAI(aiPrompt());
+    aiText=aiClean(r.text||'');{const k=aiText.search(/^#\s/m);if(k>0)aiText=aiText.slice(k)}
+    if(r.left!=null)$('aiLeft').textContent=`Baki hari ini: ${r.left} skrip.`;if(!aiText)throw{code:'empty'};aiShow(aiText);$('aiAct').style.display='flex';
   }catch(e){
     if(e&&e.name==='AbortError'||aiCtl.signal.aborted){$('aiErr').textContent='Dihentikan.';if(e&&e.text){aiText=aiClean(e.text);if(aiText)$('aiAct').style.display='flex'}}
     else if(e&&e.code==='not_granted'){sampleFn=null;aiAvail();$('aiOut').classList.remove('on')}
     else if(e&&e.code==='rate_limited'){$('aiErr').textContent='Terlalu banyak permintaan. Tunggu sebentar dan cuba lagi.'}
-    else{$('aiErr').textContent='Skrip tidak dapat dijana. Cuba lagi.';if(e&&e.text){aiText=aiClean(e.text);if(aiText)$('aiAct').style.display='flex'}}
+    else{$('aiErr').textContent=(e&&e.message&&!sampleFn)?e.message:'Skrip tidak dapat dijana. Cuba lagi.';if(e&&e.text){aiText=aiClean(e.text);if(aiText)$('aiAct').style.display='flex'}}
   }finally{aiBusy=false;$('aiGoT').textContent='Jana skrip';const b=$('aiGo').querySelector('.busy');if(b)b.outerHTML=ic('spark')}
 }
 $('aiGo').onclick=aiGen;$('aiRe').onclick=aiGen;
@@ -1397,6 +1404,9 @@ function cloudWatch(){
   cloudUnsub=cloudCol().onSnapshot(q=>{cloud=q.docs.map(d=>Object.assign({slot:d.id},d.data({serverTimestamps:'estimate'}))).sort((a,b)=>(+a.slot)-(+b.slot));cloudUI();if($('shCloud').classList.contains('on'))cloudRender()},()=>{});
 }
 window.mpSampleOK=()=>!LIVE||!!(user&&profile&&!profile.sampleHidden);window.mpHideSample=()=>{if(user)FB.db.doc('users/'+user.uid).update({sampleHidden:true}).catch(()=>{})};
+window.mpAI=async p=>await payApi('/ai',{prompt:p});
+window.mpAINeedLogin=()=>{if(authReady&&!user){closeSheets();setTimeout(()=>openAcc('Log masuk untuk jana skrip dengan AI (percuma).'),150);return true}return false};
+setTimeout(()=>{try{aiAvail()}catch(e){}},0);
 window.mpCloud=()=>cloud;window.mpCloudDel=async sid=>{const c=cloud.find(x=>x.sid===sid);if(c)await cloudCol().doc(c.slot).delete()};window.mpCloudDl=c=>{cloudToDevice(c,false);renderList()};
 function cloudUI(){renderList();$('cloudB').hidden=!LIVE;$('edCloud').hidden=!LIVE;$('cloudN').textContent=`Awan ${user?cloud.length:0}/${CLOUD_MAX}`}
 function onDevice(c){return scripts.find(x=>x.id===c.sid)}

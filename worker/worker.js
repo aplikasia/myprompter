@@ -5,6 +5,7 @@
  *   POST /create-bill  { plan: "monthly" | "yearly" }   (perlu log masuk)
  *   POST /verify       { paymentId }                    (perlu log masuk)
  *   POST /callback     dihantar oleh ToyyibPay selepas bayaran
+ *   POST /ai           { prompt }  jana skrip dengan Google Gemini (perlu log masuk, had harian)
  *   GET  /             semakan kesihatan
  *
  * Tetapan (Settings > Variables and Secrets dalam Cloudflare):
@@ -14,6 +15,9 @@
  *   TOYYIBPAY_BASE       (Text)    https://dev.toyyibpay.com (ujian) atau https://toyyibpay.com
  *   APP_URL              (Text)    https://aplikasia.github.io/myprompter/
  *   ALLOWED_ORIGIN       (Text)    https://aplikasia.github.io
+ *   GEMINI_API_KEY       (Secret)  kunci API Google AI Studio (percuma)
+ *   AI_DAILY_LIMIT       (Text)    had skrip AI sehari bagi setiap pengguna, lalai 10
+ *   GEMINI_MODEL         (Text)    pilihan, lalai gemini-flash-latest
  *
  * Premium hanya diberi selepas API getBillTransactions ToyyibPay mengesahkan
  * bayaran berjaya dengan amaun yang betul. Harga dibaca dari Firestore, bukan dari app.
@@ -61,6 +65,23 @@ export default {
         if (!p || p.data.uid !== user.uid) return json({ error: "Bayaran tidak dijumpai." }, 404);
         return json(await settle(env, id));
       }
+      if (req.method === "POST" && url.pathname === "/ai") {
+        const user = await verifyIdToken(env, req.headers.get("Authorization"));
+        if (!user) return json({ error: "Sila log masuk untuk menjana skrip." }, 401);
+        if (!env.GEMINI_API_KEY) return json({ error: "Jana AI belum disambungkan. Guna pilihan ChatGPT." }, 503);
+        const body = await req.json().catch(() => ({}));
+        const prompt = String(body.prompt || "").slice(0, 6000);
+        if (prompt.length < 20) return json({ error: "Arahan tidak lengkap." }, 400);
+        const limit = Math.max(1, +(env.AI_DAILY_LIMIT || 10));
+        const today = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
+        const u = await fsGet(env, `users/${user.uid}`);
+        const d = (u && u.data) || {};
+        const used = d.aiDay === today ? +d.aiCount || 0 : 0;
+        if (used >= limit) return json({ error: `Had ${limit} skrip AI sehari telah dicapai. Cuba lagi esok, atau guna ChatGPT.` }, 429);
+        const text = await gemini(env, prompt);
+        await fsPatch(env, `users/${user.uid}`, { aiDay: today, aiCount: used + 1 });
+        return json({ text, left: limit - used - 1 });
+      }
       return json({ error: "Tidak dijumpai" }, 404);
     } catch (e) {
       if (!(e && e.userMessage)) console.error(e && e.stack || e);
@@ -70,6 +91,32 @@ export default {
 };
 
 const fail = (status, userMessage) => Object.assign(new Error(userMessage), { status, userMessage });
+
+/* ---------------- AI (Google Gemini) ---------------- */
+
+async function gemini(env, prompt) {
+  const models = [env.GEMINI_MODEL || "gemini-flash-latest", "gemini-flash-lite-latest"];
+  let last = 0;
+  for (const m of models) {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
+      body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { temperature: 0.8, maxOutputTokens: 8192 } }),
+    });
+    const d = await r.json().catch(() => ({}));
+    if (r.ok) {
+      const t = ((d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts) || []).filter((p) => !p.thought).map((p) => p.text || "").join("");
+      if (t.trim()) return t;
+      last = 502;
+      continue;
+    }
+    last = r.status;
+    console.error("Gemini", m, r.status, JSON.stringify(d).slice(0, 300));
+    if (r.status !== 429 && r.status !== 404 && r.status < 500) break;
+  }
+  if (last === 429) throw fail(429, "AI sedang sibuk. Cuba sebentar lagi, atau guna ChatGPT.");
+  throw fail(502, "AI tidak dapat menjana skrip sekarang. Cuba lagi, atau guna ChatGPT.");
+}
 
 /* ---------------- Bayaran ---------------- */
 

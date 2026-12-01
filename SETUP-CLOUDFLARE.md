@@ -63,3 +63,13 @@ Dalam `config.js` di GitHub, isi `api` dengan alamat Worker dari langkah 3.4, ke
 - Setiap permintaan dari app disahkan dengan token log masuk Firebase.
 - Premium hanya diberi selepas API `getBillTransactions` ToyyibPay mengesahkan bayaran berjaya dengan amaun yang betul. Notifikasi dari ToyyibPay hanya mencetuskan semakan ini, jadi notifikasi palsu tidak memberi Premium.
 - Setiap bayaran hanya diproses sekali.
+
+
+## Jana skrip dengan AI (Google Gemini, percuma)
+
+1. Buka https://aistudio.google.com/apikey dan log masuk dengan akaun Google.
+2. Tekan **Create API key** dan salin kunci itu.
+3. Di Cloudflare, Worker **myprompter-pay** > **Settings** > **Variables and Secrets** > **Add**:
+   - Jenis **Secret**, nama `GEMINI_API_KEY`, nilai: kunci tadi.
+   - (Pilihan) Jenis **Text**, nama `AI_DAILY_LIMIT`, nilai `10` (had skrip sehari bagi setiap pengguna).
+4. Kemas kini kod Worker: salin semua isi `worker/worker.js` dari GitHub, tampal di editor Cloudflare, tekan **Deploy**.
