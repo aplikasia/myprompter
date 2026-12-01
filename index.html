@@ -920,24 +920,31 @@ const pCv=document.createElement('canvas'),pCtx=pCv.getContext('2d');
 const bgCv=document.createElement('canvas'),bgCtx=bgCv.getContext('2d');
 const segCv=document.createElement('canvas'),segCtx=segCv.getContext('2d',{willReadFrequently:true});
 const maskCv=document.createElement('canvas'),maskCtx=maskCv.getContext('2d');
+const gCv=document.createElement('canvas'),gCtx=gCv.getContext('2d',{willReadFrequently:true});
+const m2Cv=document.createElement('canvas'),m2Ctx=m2Cv.getContext('2d',{willReadFrequently:true});
+const hiCv=document.createElement('canvas'),hiCtx=hiCv.getContext('2d');
+let GF=null,hiImg=null,grain=null,segCost=0,segSkip=0;
 let vig=null,maskImg=null,maskPrev=null,bgKey='',bgUser=null,camLoopOn=false,seg=null,segLoading=null,segFail=false,segT=0;
 const FX={none:{f:'none'},cerah:{f:'brightness(1.12) contrast(1.05) saturate(1.05)'},lembut:{f:'brightness(1.08) contrast(.93) saturate(1.06) blur(0.6px)'},
   hangat:{f:'saturate(1.12) brightness(1.04)',t:'rgba(255,160,80,.16)'},sejuk:{f:'saturate(.95) brightness(1.04)',t:'rgba(90,150,255,.14)'},
   vivid:{f:'saturate(1.45) contrast(1.1)'},bw:{f:'grayscale(1) contrast(1.12) brightness(1.03)'}};
 const MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
-const MP_MODEL='https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite';
+const MP_MODELS=[['multi','https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_multiclass_256x256/float32/latest/selfie_multiclass_256x256.tflite'],
+  ['selfie','https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite']];
+let segKind='selfie';
 async function segInit(){
   if(seg)return seg;if(segLoading)return segLoading;
   segLoading=(async()=>{const m=await import(MP+'/vision_bundle.mjs');const fs=await m.FilesetResolver.forVisionTasks(MP+'/wasm');
-    const opt=d=>({baseOptions:{modelAssetPath:MP_MODEL,delegate:d},runningMode:'VIDEO',outputCategoryMask:false,outputConfidenceMasks:true});
-    try{seg=await m.ImageSegmenter.createFromOptions(fs,opt('GPU'))}catch(e){seg=await m.ImageSegmenter.createFromOptions(fs,opt('CPU'))}
-    return seg})();
+    const opt=(u,d)=>({baseOptions:{modelAssetPath:u,delegate:d},runningMode:'VIDEO',outputCategoryMask:false,outputConfidenceMasks:true});
+    let err;for(const [k,u] of MP_MODELS)for(const d of ['GPU','CPU']){try{seg=await m.ImageSegmenter.createFromOptions(fs,opt(u,d));segKind=k;return seg}catch(e){err=e}}
+    throw err})();
   try{return await segLoading}catch(e){segLoading=null;segFail=true;throw e}
 }
 function needSeg(){return C.bg&&C.bg!=='none'&&!(C.bg==='img'&&!bgUser)}
 function camSizes(){
   const [W,H]=outDims();
   if(camC.width!==W||camC.height!==H){vig=null;camC.width=W;camC.height=H;pCv.width=W;pCv.height=H;bgCv.width=W;bgCv.height=H;bgKey=''}
+  const gw=256,gh=Math.round(256*H/W);if(gCv.width!==gw||gCv.height!==gh){gCv.width=m2Cv.width=hiCv.width=gw;gCv.height=m2Cv.height=hiCv.height=gh;hiImg=hiCtx.createImageData(gw,gh);const n=gw*gh;GF={I:new Float32Array(n),p:new Float32Array(n),t:new Float32Array(n),mI:new Float32Array(n),mP:new Float32Array(n),mIp:new Float32Array(n),mII:new Float32Array(n),a:new Float32Array(n),b:new Float32Array(n),S:new Float64Array((gw+1)*(gh+1))}}
   const sw=256,sh=Math.round(256*H/W);if(segCv.width!==sw||segCv.height!==sh){segCv.width=sw;segCv.height=sh;maskCv.width=sw;maskCv.height=sh;maskImg=maskCtx.createImageData(sw,sh);maskPrev=new Float32Array(sw*sh)}
 }
 function drawBg(){
@@ -966,18 +973,37 @@ function camDraw(){
     const k=Math.max(W/vw,H/vh),dw=vw*k,dh=vh*k,dx=(W-dw)/2,dy=(H-dh)/2;
     if(needSeg()&&seg){
       const sw=segCv.width,sh=segCv.height,ks=Math.max(sw/vw,sh/vh);segCtx.drawImage(camV,(sw-vw*ks)/2,(sh-vh*ks)/2,vw*ks,vh*ks);
-      const now=performance.now();if(now>segT){segT=now;try{seg.segmentForVideo(segCv,now,res=>{const m=res&&res.confidenceMasks&&res.confidenceMasks[0];if(m){const a=m.getAsFloat32Array(),d=maskImg.data,pv=maskPrev;for(let i=0,j=3;i<a.length;i++,j+=4){let v=pv[i]=pv[i]*.45+a[i]*.55;v=v<.3?0:v>.72?1:(v-.3)/.42;v=v*v*(3-2*v);d[j]=v*255}maskCtx.putImageData(maskImg,0,0)}})}catch(e){}}
+      const now=performance.now();if(now>segT&&!(segCost>34&&(segSkip++%2))){segT=now;const t0=performance.now();try{seg.segmentForVideo(segCv,now,res=>{const m=res&&res.confidenceMasks&&res.confidenceMasks[0];if(m){const a=m.getAsFloat32Array(),d=maskImg.data,pv=maskPrev,inv=segKind==='multi';for(let i=0,j=3;i<a.length;i++,j+=4){const c=inv?1-a[i]:a[i];let v=pv[i]=pv[i]*.3+c*.7;v=v<.2?0:v>.8?1:(v-.2)/.6;d[j]=v*255;if(GF)GF.p[i]=v}maskCtx.putImageData(maskImg,0,0);gfRefine(dx,dy,dw,dh,W,H)}})}catch(e){}segCost=segCost*.8+(performance.now()-t0)*.2}
       if(C.bg==='blur'){g.filter='blur(18px) brightness(.92)';g.drawImage(camV,dx-30,dy-30,dw+60,dh+60);g.filter='none'}else{drawBg();g.drawImage(bgCv,0,0)}
       const fe=Math.max(2,W/240);
       pCtx.globalCompositeOperation='source-over';pCtx.clearRect(0,0,W,H);pCtx.filter=f.f;pCtx.drawImage(camV,dx,dy,dw,dh);pCtx.filter='none';
-      if(C.bg!=='blur'){pCtx.globalCompositeOperation='soft-light';pCtx.globalAlpha=.28;pCtx.filter='blur(40px)';pCtx.drawImage(bgCv,0,0);pCtx.filter='none';pCtx.globalAlpha=1}
-      pCtx.globalCompositeOperation='destination-in';pCtx.imageSmoothingQuality='high';pCtx.filter=`blur(${fe}px)`;pCtx.drawImage(maskCv,0,0,W,H);pCtx.filter='none';pCtx.globalCompositeOperation='source-over';
+      if(C.bg!=='blur'){pCtx.globalCompositeOperation='soft-light';pCtx.globalAlpha=.18;pCtx.filter='blur(40px)';pCtx.drawImage(bgCv,0,0);pCtx.filter='none';pCtx.globalAlpha=1}
+      pCtx.globalCompositeOperation='destination-in';pCtx.imageSmoothingQuality='high';pCtx.filter=`blur(${Math.max(1,fe*.5)}px)`;pCtx.drawImage(hiCv,0,0,W,H);pCtx.filter='none';pCtx.globalCompositeOperation='source-over';
       g.drawImage(pCv,0,0);
-      g.globalCompositeOperation='overlay';g.fillStyle=vig||(vig=(()=>{const r=g.createRadialGradient(W/2,H*.45,W*.2,W/2,H*.45,Math.max(W,H)*.75);r.addColorStop(0,'rgba(128,128,128,0)');r.addColorStop(1,'rgba(0,0,0,.35)');return r})());g.fillRect(0,0,W,H);g.globalCompositeOperation='source-over';
+      g.globalCompositeOperation='overlay';g.fillStyle=vig||(vig=(()=>{const r=g.createRadialGradient(W/2,H*.45,W*.2,W/2,H*.45,Math.max(W,H)*.75);r.addColorStop(0,'rgba(128,128,128,0)');r.addColorStop(1,'rgba(0,0,0,.35)');return r})());g.fillRect(0,0,W,H);
+      if(!grain){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),im=x.createImageData(128,128);for(let i=0;i<im.data.length;i+=4){const v=128+(Math.random()-.5)*90;im.data[i]=im.data[i+1]=im.data[i+2]=v;im.data[i+3]=255}x.putImageData(im,0,0);grain=g.createPattern(c,'repeat')}
+      g.globalCompositeOperation='overlay';g.globalAlpha=.07;g.save();g.translate(Math.random()*128|0,Math.random()*128|0);g.fillStyle=grain;g.fillRect(-128,-128,W+256,H+256);g.restore();g.globalAlpha=1;g.globalCompositeOperation='source-over';
     }else{g.filter=f.f;g.drawImage(camV,dx,dy,dw,dh);g.filter='none'}
     if(f.t){g.globalCompositeOperation='soft-light';g.fillStyle=f.t;g.fillRect(0,0,W,H);g.globalCompositeOperation='source-over'}
   }
   if(camV.requestVideoFrameCallback)camV.requestVideoFrameCallback(camDraw);else requestAnimationFrame(camDraw);
+}
+/* penapis berpandu (guided filter): tepi topeng ikut tepi sebenar dalam gambar kamera */
+function gfBox(src,out,w,h,r,S){const W1=w+1;S.fill(0);
+  for(let y=1;y<=h;y++){let row=0;const o=(y-1)*w,yo=y*W1,yp=(y-1)*W1;for(let x=1;x<=w;x++){row+=src[o+x-1];S[yo+x]=S[yp+x]+row}}
+  for(let y=0;y<h;y++){const y0=y-r<0?0:y-r,y1=y+r+1>h?h:y+r+1,a0=y0*W1,a1=y1*W1,dy=y1-y0;for(let x=0;x<w;x++){const x0=x-r<0?0:x-r,x1=x+r+1>w?w:x+r+1;out[y*w+x]=(S[a1+x1]-S[a0+x1]-S[a1+x0]+S[a0+x0])/(dy*(x1-x0))}}}
+function gfRefine(dx,dy,dw,dh,W,H){
+  const gw=gCv.width,gh=gCv.height,n=gw*gh,s=gw/W,G=GF;if(!G)return;
+  gCtx.drawImage(camV,dx*s,dy*s,dw*s,dh*s);const id=gCtx.getImageData(0,0,gw,gh).data;
+  const I=G.I,p=G.p,t=G.t;for(let i=0,j=0;i<n;i++,j+=4)I[i]=(id[j]*.299+id[j+1]*.587+id[j+2]*.114)/255;
+  const r=4,eps=.0012;
+  gfBox(I,G.mI,gw,gh,r,G.S);gfBox(p,G.mP,gw,gh,r,G.S);
+  for(let i=0;i<n;i++)t[i]=I[i]*p[i];gfBox(t,G.mIp,gw,gh,r,G.S);
+  for(let i=0;i<n;i++)t[i]=I[i]*I[i];gfBox(t,G.mII,gw,gh,r,G.S);
+  const a=G.a,b=G.b;for(let i=0;i<n;i++){const mi=G.mI[i],v=G.mII[i]-mi*mi,c=G.mIp[i]-mi*G.mP[i];a[i]=c/(v+eps);b[i]=G.mP[i]-a[i]*mi}
+  gfBox(a,G.mI,gw,gh,r,G.S);gfBox(b,G.mP,gw,gh,r,G.S);
+  const o=hiImg.data;for(let i=0,j=3;i<n;i++,j+=4){let q=G.mI[i]*I[i]+G.mP[i];q=q<0?0:q>1?1:q;q=q<.08?0:q>.92?1:(q-.08)/.84;o[j]=q*255}
+  hiCtx.putImageData(hiImg,0,0);
 }
 function camLoopStart(){if(camLoopOn)return;camLoopOn=true;camDraw()}
 function camFxApply(){
