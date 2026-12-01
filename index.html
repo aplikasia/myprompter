@@ -920,7 +920,7 @@ const pCv=document.createElement('canvas'),pCtx=pCv.getContext('2d');
 const bgCv=document.createElement('canvas'),bgCtx=bgCv.getContext('2d');
 const segCv=document.createElement('canvas'),segCtx=segCv.getContext('2d',{willReadFrequently:true});
 const maskCv=document.createElement('canvas'),maskCtx=maskCv.getContext('2d');
-let maskImg=null,bgKey='',bgUser=null,camLoopOn=false,seg=null,segLoading=null,segFail=false,segT=0;
+let vig=null,maskImg=null,maskPrev=null,bgKey='',bgUser=null,camLoopOn=false,seg=null,segLoading=null,segFail=false,segT=0;
 const FX={none:{f:'none'},cerah:{f:'brightness(1.12) contrast(1.05) saturate(1.05)'},lembut:{f:'brightness(1.08) contrast(.93) saturate(1.06) blur(0.6px)'},
   hangat:{f:'saturate(1.12) brightness(1.04)',t:'rgba(255,160,80,.16)'},sejuk:{f:'saturate(.95) brightness(1.04)',t:'rgba(90,150,255,.14)'},
   vivid:{f:'saturate(1.45) contrast(1.1)'},bw:{f:'grayscale(1) contrast(1.12) brightness(1.03)'}};
@@ -937,8 +937,8 @@ async function segInit(){
 function needSeg(){return C.bg&&C.bg!=='none'&&!(C.bg==='img'&&!bgUser)}
 function camSizes(){
   const [W,H]=outDims();
-  if(camC.width!==W||camC.height!==H){camC.width=W;camC.height=H;pCv.width=W;pCv.height=H;bgCv.width=W;bgCv.height=H;bgKey=''}
-  const sw=256,sh=Math.round(256*H/W);if(segCv.width!==sw||segCv.height!==sh){segCv.width=sw;segCv.height=sh;maskCv.width=sw;maskCv.height=sh;maskImg=maskCtx.createImageData(sw,sh)}
+  if(camC.width!==W||camC.height!==H){vig=null;camC.width=W;camC.height=H;pCv.width=W;pCv.height=H;bgCv.width=W;bgCv.height=H;bgKey=''}
+  const sw=256,sh=Math.round(256*H/W);if(segCv.width!==sw||segCv.height!==sh){segCv.width=sw;segCv.height=sh;maskCv.width=sw;maskCv.height=sh;maskImg=maskCtx.createImageData(sw,sh);maskPrev=new Float32Array(sw*sh)}
 }
 function drawBg(){
   const W=bgCv.width,H=bgCv.height,key=C.bg+W+'x'+H+(C.bg==='img'&&bgUser?bgUser.width:'');if(key===bgKey)return;bgKey=key;const g=bgCtx;
@@ -956,6 +956,7 @@ function drawBg(){
     g.fillStyle='#9fb0c4';g.fillRect(0,H*.62,W,H*.02);g.fillStyle='#b9c6d4';g.fillRect(0,H*.64,W,H*.36);g.filter='blur(14px)';g.drawImage(bgCv,0,0);g.filter='none'}
   else if(C.bg==='img'&&bgUser){const k=Math.max(W/bgUser.width,H/bgUser.height),w=bgUser.width*k,h=bgUser.height*k;g.drawImage(bgUser,(W-w)/2,(H-h)/2,w,h)}
   else{g.fillStyle='#000';g.fillRect(0,0,W,H)}
+  if(C.bg==='img'||C.bg==='bokeh'||C.bg==='hangat'){const t=document.createElement('canvas');t.width=W;t.height=H;const tg=t.getContext('2d');tg.filter=`blur(${C.bg==='img'?Math.round(W/120):Math.round(W/240)}px)`;tg.drawImage(bgCv,0,0);g.drawImage(t,0,0)}
 }
 function camDraw(){
   if(!camLoopOn)return;
@@ -965,11 +966,14 @@ function camDraw(){
     const k=Math.max(W/vw,H/vh),dw=vw*k,dh=vh*k,dx=(W-dw)/2,dy=(H-dh)/2;
     if(needSeg()&&seg){
       const sw=segCv.width,sh=segCv.height,ks=Math.max(sw/vw,sh/vh);segCtx.drawImage(camV,(sw-vw*ks)/2,(sh-vh*ks)/2,vw*ks,vh*ks);
-      const now=performance.now();if(now>segT){segT=now;try{seg.segmentForVideo(segCv,now,res=>{const m=res&&res.confidenceMasks&&res.confidenceMasks[0];if(m){const a=m.getAsFloat32Array(),d=maskImg.data;for(let i=0,j=3;i<a.length;i++,j+=4)d[j]=a[i]*255;maskCtx.putImageData(maskImg,0,0)}})}catch(e){}}
+      const now=performance.now();if(now>segT){segT=now;try{seg.segmentForVideo(segCv,now,res=>{const m=res&&res.confidenceMasks&&res.confidenceMasks[0];if(m){const a=m.getAsFloat32Array(),d=maskImg.data,pv=maskPrev;for(let i=0,j=3;i<a.length;i++,j+=4){let v=pv[i]=pv[i]*.45+a[i]*.55;v=v<.3?0:v>.72?1:(v-.3)/.42;v=v*v*(3-2*v);d[j]=v*255}maskCtx.putImageData(maskImg,0,0)}})}catch(e){}}
       if(C.bg==='blur'){g.filter='blur(18px) brightness(.92)';g.drawImage(camV,dx-30,dy-30,dw+60,dh+60);g.filter='none'}else{drawBg();g.drawImage(bgCv,0,0)}
+      const fe=Math.max(2,W/240);
       pCtx.globalCompositeOperation='source-over';pCtx.clearRect(0,0,W,H);pCtx.filter=f.f;pCtx.drawImage(camV,dx,dy,dw,dh);pCtx.filter='none';
-      pCtx.globalCompositeOperation='destination-in';pCtx.imageSmoothingQuality='high';pCtx.filter='blur(1.5px)';pCtx.drawImage(maskCv,0,0,W,H);pCtx.filter='none';pCtx.globalCompositeOperation='source-over';
+      if(C.bg!=='blur'){pCtx.globalCompositeOperation='soft-light';pCtx.globalAlpha=.28;pCtx.filter='blur(40px)';pCtx.drawImage(bgCv,0,0);pCtx.filter='none';pCtx.globalAlpha=1}
+      pCtx.globalCompositeOperation='destination-in';pCtx.imageSmoothingQuality='high';pCtx.filter=`blur(${fe}px)`;pCtx.drawImage(maskCv,0,0,W,H);pCtx.filter='none';pCtx.globalCompositeOperation='source-over';
       g.drawImage(pCv,0,0);
+      g.globalCompositeOperation='overlay';g.fillStyle=vig||(vig=(()=>{const r=g.createRadialGradient(W/2,H*.45,W*.2,W/2,H*.45,Math.max(W,H)*.75);r.addColorStop(0,'rgba(128,128,128,0)');r.addColorStop(1,'rgba(0,0,0,.35)');return r})());g.fillRect(0,0,W,H);g.globalCompositeOperation='source-over';
     }else{g.filter=f.f;g.drawImage(camV,dx,dy,dw,dh);g.filter='none'}
     if(f.t){g.globalCompositeOperation='soft-light';g.fillStyle=f.t;g.fillRect(0,0,W,H);g.globalCompositeOperation='source-over'}
   }
