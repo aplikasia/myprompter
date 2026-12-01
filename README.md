@@ -13,4 +13,4 @@ Teleprompter web app untuk juruacara (MC) majlis.
 - Halaman admin untuk caj langganan: `admin.html`
 - Boleh dipasang di skrin utama telefon dan berfungsi tanpa internet
 
-Buka: https://salehudin84-ctrl.github.io/mc-prompter/
+Buka: https://aplikasia.github.io/myprompter/

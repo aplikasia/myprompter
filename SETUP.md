@@ -23,7 +23,7 @@ Anda perlukan komputer, atau **Google Cloud Shell** (terminal dalam pelayar di s
 
 1. Buka **console.firebase.google.com** dan tekan **Add project**. Namakan `myprompter`.
 2. **Build → Authentication → Get started**. Hidupkan **Email/Password** dan **Google**.
-3. **Authentication → Settings → Authorized domains**. Tambah `salehudin84-ctrl.github.io`.
+3. **Authentication → Settings → Authorized domains**. Tambah `aplikasia.github.io`.
 4. **Build → Firestore Database → Create database**. Pilih lokasi `asia-southeast1 (Singapore)` dan mula dalam **production mode**.
 5. **Project settings → General → Your apps → ikon Web `</>`**. Daftar app, kemudian salin nilai `firebaseConfig`.
 6. Tukar pelan projek kepada **Blaze** (bayar ikut guna). Cloud Functions memerlukannya. Penggunaan kecil biasanya dalam kuota percuma, tetapi kad perlu didaftarkan. Tetapkan **budget alert** (contoh RM10) di Google Cloud Billing.
@@ -45,7 +45,7 @@ Nilai ini selamat didedahkan. Keselamatan dijaga oleh `firestore.rules` dan Clou
 Dalam terminal (komputer atau Cloud Shell):
 
 ```bash
-git clone https://github.com/salehudin84-ctrl/mc-prompter.git
+git clone https://github.com/aplikasia/myprompter.git
 cd mc-prompter
 npm install -g firebase-tools
 firebase login
@@ -66,7 +66,7 @@ Mula dengan `TOYYIBPAY_BASE=https://dev.toyyibpay.com` dan kunci serta kategori 
 1. Buka app dan **daftar akaun** dengan e-mel anda.
 2. Firebase Console → **Authentication → Users**. Salin **User UID** akaun anda.
 3. **Firestore → Start collection** → nama koleksi `admins` → Document ID: tampal UID tadi → tambah satu medan, contoh `role` = `admin` → Save.
-4. Buka **https://salehudin84-ctrl.github.io/mc-prompter/admin.html** dan log masuk.
+4. Buka **https://aplikasia.github.io/myprompter/admin.html** dan log masuk.
 
 ## 6. Tetapkan caj di halaman admin
 

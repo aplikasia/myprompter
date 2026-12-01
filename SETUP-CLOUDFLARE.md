@@ -33,8 +33,8 @@ Worker → **Settings → Variables and Secrets** → **Add**:
 | `TOYYIBPAY_SECRET` | Secret | User Secret Key ToyyibPay |
 | `TOYYIBPAY_CATEGORY` | Text | Kod Kategori ToyyibPay |
 | `TOYYIBPAY_BASE` | Text | `https://dev.toyyibpay.com` (ujian) |
-| `APP_URL` | Text | `https://salehudin84-ctrl.github.io/mc-prompter/` |
-| `ALLOWED_ORIGIN` | Text | `https://salehudin84-ctrl.github.io` |
+| `APP_URL` | Text | `https://aplikasia.github.io/myprompter/` |
+| `ALLOWED_ORIGIN` | Text | `https://aplikasia.github.io` |
 
 Tekan **Deploy** selepas menyimpan.
 

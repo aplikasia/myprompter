@@ -12,8 +12,8 @@
  *   TOYYIBPAY_SECRET     (Secret)  User Secret Key ToyyibPay
  *   TOYYIBPAY_CATEGORY   (Text)    Kod kategori ToyyibPay
  *   TOYYIBPAY_BASE       (Text)    https://dev.toyyibpay.com (ujian) atau https://toyyibpay.com
- *   APP_URL              (Text)    https://salehudin84-ctrl.github.io/mc-prompter/
- *   ALLOWED_ORIGIN       (Text)    https://salehudin84-ctrl.github.io
+ *   APP_URL              (Text)    https://aplikasia.github.io/myprompter/
+ *   ALLOWED_ORIGIN       (Text)    https://aplikasia.github.io
  *
  * Premium hanya diberi selepas API getBillTransactions ToyyibPay mengesahkan
  * bayaran berjaya dengan amaun yang betul. Harga dibaca dari Firestore, bukan dari app.

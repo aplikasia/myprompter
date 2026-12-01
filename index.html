@@ -15,7 +15,7 @@
 <meta name="description" content="Teleprompter untuk juruacara majlis">
 <meta property="og:title" content="MyPrompter">
 <meta property="og:description" content="Teleprompter untuk juruacara majlis">
-<meta property="og:image" content="https://salehudin84-ctrl.github.io/mc-prompter/og.png">
+<meta property="og:image" content="https://aplikasia.github.io/myprompter/og.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Manrope:wght@800&family=Inter:wght@400;700&family=Poppins:wght@400;700&family=Lato:wght@400;700&family=Merriweather:wght@400;700&display=swap" rel="stylesheet">
@@ -1172,7 +1172,7 @@ $('mic').onclick=e=>{e.stopPropagation();if(voiceOn){vStop();return}if(vadOn){va
 /* ---------- akaun dan premium (Firebase + ToyyibPay) ---------- */
 const CFG=window.MP_CONFIG||null;
 const LIVE=!!(CFG&&CFG.firebase&&CFG.firebase.apiKey&&!/ISI_/.test(CFG.firebase.apiKey));
-let FB=null,user=null,profile=null,profUnsub=null,authReady=false,accTab='login',accMsg='',plan='monthly',payBusy=false;
+let isAdmin=false,FB=null,user=null,profile=null,profUnsub=null,authReady=false,accTab='login',accMsg='',plan='monthly',payBusy=false;
 let pricing={trialDays:7,premiumEnabled:false,monthly:9.9,yearly:79,yearlyEnabled:true,monthlyDays:30,yearlyDays:365};
 const rm=n=>'RM'+Number(n).toFixed(2).replace(/\.00$/,'');
 function isPremium(){if(!LIVE)return true;if(!pricing.premiumEnabled)return true;const t=profile&&profile.premiumUntil;return !!(t&&t.toMillis&&t.toMillis()>Date.now())||trialLeft()>0}
@@ -1196,6 +1196,7 @@ async function fbInit(){
     user=u;authReady=true;if(profUnsub){profUnsub();profUnsub=null}profile=null;
     if(u){profUnsub=FB.db.doc('users/'+u.uid).onSnapshot(d=>{profile=d.exists?d.data({serverTimestamps:'estimate'}):null;renderAcc();renderList();renderTrial();updLock();checkTerms()},()=>{})}
     renderAcc();updLock();handleReturn();tkWatch();cloudWatch();
+    isAdmin=false;if(u)FB.db.doc('admins/'+u.uid).get().then(d=>{isAdmin=d.exists;renderAcc()}).catch(()=>{});
   });
   try{const r=await FB.auth.getRedirectResult();if(r&&r.user)await ensureProfile(r.user)}catch(e){}
 }
@@ -1229,6 +1230,7 @@ function renderAcc(){
       ${pr?`<p class="hint">Premium aktif sehingga <b style="color:var(--ink)">${esc(pu.toLocaleDateString('ms-MY',{day:'numeric',month:'long',year:'numeric'}))}</b>. Anda boleh lanjutkan bila-bila masa.</p>`:''}
       <button class="btn g" id="aPay" style="width:100%;margin-top:14px">${ic('crown')}${pr?'Lanjutkan Premium':trialAvail()?`Cuba Premium percuma ${pricing.trialDays} hari`:'Langgan Premium'}</button>
       <button class="btn o" id="aTk" style="width:100%;margin-top:10px">${ic('chat')}Hubungi admin${tkUnread()?` <span class="st open">${tkUnread()} BALASAN BAHARU</span>`:''}</button>
+      ${isAdmin?`<a class="btn o" href="admin.html" style="width:100%;margin-top:10px;text-decoration:none">${ic('shield')}Panel admin</a>`:''}
       <button class="btn o" id="aOut" style="width:100%;margin-top:10px">${ic('logout')}Log keluar</button>
       <a class="tlink" href="terma.html" target="_blank" rel="noopener">Terma dan Syarat · Dasar Privasi</a>`;
     $('aPay').onclick=()=>{closeSheets();setTimeout(openPay,150)};
