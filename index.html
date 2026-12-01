@@ -177,6 +177,11 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
 .aiout.on{display:block}
 .aiout .h{color:var(--gold);font-weight:700;text-transform:uppercase;letter-spacing:.04em}.aiout .n{color:#f6d892;font-style:italic}
 .row2{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}.row2 .btn{flex:1 1 150px}
+.fb.gpt .gh{display:block;font-size:15px;margin-bottom:6px;color:var(--ink)}
+.gst{margin:6px 0 0;padding-left:0;list-style:none;counter-reset:g;display:flex;flex-direction:column;gap:8px}
+.gst li{counter-increment:g;display:flex;gap:10px;font-size:13.5px;line-height:1.5;color:#cfd5e8}
+.gst li::before{content:counter(g);flex:none;width:22px;height:22px;border-radius:50%;background:var(--gold);color:#271a00;font-weight:800;font-size:12px;display:grid;place-items:center;margin-top:1px}
+.btn.pulse{animation:pls 1.4s ease-in-out infinite}@keyframes pls{50%{box-shadow:0 0 0 6px rgba(91,124,255,.35)}}
 .fb{margin-top:14px;padding:14px 16px;border-radius:16px;background:rgba(53,102,230,.12);border:1px solid rgba(53,102,230,.35);font-size:13.5px;color:#cdd8ff;display:none}
 .fb.on{display:block}
 .busy{display:inline-block;width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(39,26,0,.25);border-top-color:#271a00;animation:spin .8s linear infinite}
@@ -543,8 +548,16 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border:0;border-radiu
   <button class="btn g" id="aiGo" style="width:100%;margin-top:4px"><span data-i="spark"></span><span id="aiGoT">Jana skrip</span></button>
   <div class="aiout" id="aiOut" aria-live="polite"></div>
   <div class="row2" id="aiAct" style="display:none"><button class="btn o" id="aiRe"><span data-i="refresh"></span>Jana semula</button><button class="btn p" id="aiUse"><span data-i="check"></span>Guna skrip ini</button></div>
-  <div class="fb" id="aiFb"><b>AI tidak tersedia di sini.</b> Tekan butang di bawah untuk salin arahan, tampal di Claude, ChatGPT atau Gemini, kemudian salin skrip yang dijana dan tampal dalam editor.
-    <div class="row2"><button class="btn o" id="aiCopy"><span data-i="copy"></span>Salin arahan AI</button><button class="btn p" id="aiPaste"><span data-i="kbd"></span>Buka editor</button></div>
+  <div class="fb gpt" id="aiFb">
+    <b class="gh">Jana dengan ChatGPT, percuma</b>
+    <ol class="gst">
+      <li><span>Tekan <b>Buka ChatGPT</b>. Arahan lengkap dihantar terus ke ChatGPT.</span></li>
+      <li><span>Bila skrip siap, tekan ikon <b>Salin</b> di bawah jawapan ChatGPT.</span></li>
+      <li><span>Kembali ke MyPrompter dan tekan <b>Tampal skrip</b>.</span></li>
+    </ol>
+    <button class="btn g" id="aiGpt" style="width:100%;margin-top:12px"><span data-i="spark"></span>Buka ChatGPT</button>
+    <button class="btn p" id="aiPaste" style="width:100%;margin-top:10px"><span data-i="copy"></span>Tampal skrip</button>
+    <button class="lnk" id="aiCopy" style="display:block;margin:12px auto 0">Salin arahan sahaja</button>
     <textarea class="inp sm" id="aiPrompt" style="display:none;margin-top:10px" readonly></textarea>
   </div>
 </div>
@@ -1192,7 +1205,7 @@ function aiClean(t){return tidy(t.replace(/^```[a-z]*\n?|```$/gim,'').replace(/\
 async function aiGen(){
   if(aiBusy){aiCtl&&aiCtl.abort();return}
   if(!sampleFn){aiAvail();return}
-  $('aiErr').textContent='';aiBusy=true;aiCtl=new AbortController();$('aiGoT').textContent='Henti';$('aiAct').style.display='none';
+  $('aiErr').textContent='';$('aiRe').style.display='';aiBusy=true;aiCtl=new AbortController();$('aiGoT').textContent='Henti';$('aiAct').style.display='none';
   $('aiGo').querySelector('svg')?.replaceWith(Object.assign(document.createElement('span'),{className:'busy'}));
   aiShow('AI sedang menulis skrip…');
   try{const r=await sampleFn(aiPrompt(),{signal:aiCtl.signal,modelTier:'default',cache:false,onText:({text})=>{if(text)aiShow(text)}});
@@ -1207,7 +1220,15 @@ async function aiGen(){
 $('aiGo').onclick=aiGen;$('aiRe').onclick=aiGen;
 $('aiUse').onclick=()=>{const nm=$('aiName').value.trim();openDraft(($('aiType').value+(nm?' '+nm:'')).trim(),aiText);toast('Semak skrip dan tekan Simpan')};
 $('aiCopy').onclick=async()=>{const p=aiPrompt();try{await navigator.clipboard.writeText(p);toast('Arahan disalin')}catch(e){const t=$('aiPrompt');t.style.display='block';t.value=p;t.focus();t.select();toast('Salin teks di bawah')}};
-$('aiPaste').onclick=()=>{const nm=$('aiName').value.trim();openDraft(($('aiType').value+(nm?' '+nm:'')).trim(),'');toast('Tampal skrip dari AI di sini')};
+$('aiGpt').onclick=async()=>{const p=aiPrompt();try{await navigator.clipboard.writeText(p)}catch(e){}
+  window.open('https://chatgpt.com/?q='+encodeURIComponent(p),'_blank','noopener');$('aiPaste').classList.add('pulse');
+  toast('Arahan dihantar ke ChatGPT. Salin jawapannya, kemudian kembali ke sini.')};
+$('aiPaste').onclick=async()=>{$('aiPaste').classList.remove('pulse');let t='';
+  try{t=await navigator.clipboard.readText()}catch(e){t=''}
+  t=aiClean(t||'');{const k=t.search(/^#\s/m);if(k>0)t=t.slice(k)}
+  if(t.length<40||!/\n/.test(t)){const nm=$('aiName').value.trim();openDraft(($('aiType').value+(nm?' '+nm:'')).trim(),'');toast('Tekan lama di ruang skrip dan pilih Tampal');return}
+  aiText=t;aiShow(aiText);$('aiAct').style.display='flex';$('aiRe').style.display='none';toast('Skrip diterima. Semak, kemudian tekan Guna skrip ini.')};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&$('aiPaste').classList.contains('pulse')&&$('shAI').classList.contains('on'))toast('Dah salin skrip? Tekan Tampal skrip.')});
 
 /* ---------- skrip ikut suara (Premium) ---------- */
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
