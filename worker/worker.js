@@ -66,7 +66,7 @@ export default {
         return json(await settle(env, id));
       }
       if (req.method === "POST" && url.pathname === "/ai") {
-        const user = await verifyIdToken(env, req.headers.get("Authorization"));
+        const user = await stage("AUTH", () => verifyIdToken(env, req.headers.get("Authorization")));
         if (!user) return json({ error: "Sila log masuk untuk menjana skrip." }, 401);
         if (!env.GEMINI_API_KEY) return json({ error: "Jana AI belum disambungkan. Guna pilihan ChatGPT." }, 503);
         const body = await req.json().catch(() => ({}));
@@ -74,22 +74,24 @@ export default {
         if (prompt.length < 20) return json({ error: "Arahan tidak lengkap." }, 400);
         const limit = Math.max(1, +(env.AI_DAILY_LIMIT || 10));
         const today = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
-        const u = await fsGet(env, `users/${user.uid}`);
+        const u = await stage("DB1", () => fsGet(env, `users/${user.uid}`));
         const d = (u && u.data) || {};
         const used = d.aiDay === today ? +d.aiCount || 0 : 0;
         if (used >= limit) return json({ error: `Had ${limit} skrip AI sehari telah dicapai. Cuba lagi esok, atau guna ChatGPT.` }, 429);
-        const text = await gemini(env, prompt);
-        await fsPatch(env, `users/${user.uid}`, { aiDay: today, aiCount: used + 1 });
+        const text = await stage("AI", () => gemini(env, prompt));
+        await stage("DB2", () => fsPatch(env, `users/${user.uid}`, { aiDay: today, aiCount: used + 1 }));
         return json({ text, left: limit - used - 1 });
       }
       return json({ error: "Tidak dijumpai" }, 404);
     } catch (e) {
       if (!(e && e.userMessage)) console.error(e && e.stack || e);
-      return json({ error: e && e.userMessage ? e.userMessage : "Ralat pelayan. Cuba lagi." }, e && e.status || 500);
+      // kod peringkat (AUTH, DB1, AI, DB2) membantu kesan punca dari skrin pengguna; butiran penuh ada dalam log Worker
+      return json({ error: e && e.userMessage ? e.userMessage : `Ralat pelayan${e && e.stage ? " (" + e.stage + ")" : ""}. Cuba lagi.` }, e && e.status || 500);
     }
   },
 };
 
+const stage = async (tag, fn) => { try { return await fn(); } catch (e) { if (e && typeof e === "object" && !e.stage) e.stage = tag; throw e; } };
 const fail = (status, userMessage) => Object.assign(new Error(userMessage), { status, userMessage });
 
 /* ---------------- AI (Google Gemini) ---------------- */
@@ -98,11 +100,19 @@ async function gemini(env, prompt) {
   const models = [env.GEMINI_MODEL || "gemini-flash-latest", "gemini-flash-lite-latest"];
   let last = 0;
   for (const m of models) {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`, {
+    let r;
+    try {
+    r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`, {
       method: "POST",
+      signal: AbortSignal.timeout(60000),
       headers: { "Content-Type": "application/json", "x-goog-api-key": env.GEMINI_API_KEY },
       body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt }] }], generationConfig: { temperature: 0.8, maxOutputTokens: 8192 } }),
     });
+    } catch (e) {
+      console.error("Gemini fetch", m, e && e.message);
+      last = e && e.name === "TimeoutError" ? 504 : 503;
+      continue;
+    }
     const d = await r.json().catch(() => ({}));
     if (r.ok) {
       const t = ((d.candidates && d.candidates[0] && d.candidates[0].content && d.candidates[0].content.parts) || []).filter((p) => !p.thought).map((p) => p.text || "").join("");
@@ -115,6 +125,7 @@ async function gemini(env, prompt) {
     if (r.status !== 429 && r.status !== 404 && r.status < 500) break;
   }
   if (last === 429) throw fail(429, "AI sedang sibuk. Cuba sebentar lagi, atau guna ChatGPT.");
+  if (last === 504) throw fail(504, "AI mengambil masa terlalu lama. Cuba lagi, atau guna ChatGPT.");
   throw fail(502, "AI tidak dapat menjana skrip sekarang. Cuba lagi, atau guna ChatGPT.");
 }
 

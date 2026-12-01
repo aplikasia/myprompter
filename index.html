@@ -1281,6 +1281,7 @@ async function aiGen(){
     aiText=aiClean(r.text||'');{const k=aiText.search(/^#\s/m);if(k>0)aiText=aiText.slice(k)}
     if(r.left!=null)$('aiLeft').textContent=`Baki hari ini: ${r.left} skrip.`;if(!aiText)throw{code:'empty'};aiShow(aiText);$('aiAct').style.display='flex';
   }catch(e){
+    if($('aiOut').textContent==='AI sedang menulis skrip…')$('aiOut').classList.remove('on');
     if(e&&e.name==='AbortError'||aiCtl.signal.aborted){$('aiErr').textContent='Dihentikan.';if(e&&e.text){aiText=aiClean(e.text);if(aiText)$('aiAct').style.display='flex'}}
     else if(e&&e.code==='not_granted'){sampleFn=null;aiAvail();$('aiOut').classList.remove('on')}
     else if(e&&e.code==='rate_limited'){$('aiErr').textContent='Terlalu banyak permintaan. Tunggu sebentar dan cuba lagi.'}
@@ -1391,7 +1392,7 @@ async function payApi(path,body){
   const t=await user.getIdToken();
   const r=await fetch(CFG.api.replace(/\/$/,'')+path,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+t},body:JSON.stringify(body)});
   const d=await r.json().catch(()=>({}));
-  if(!r.ok)throw new Error(d.error||'Ralat pelayan. Cuba lagi.');
+  if(!r.ok)throw new Error(d.error||'Ralat pelayan ('+r.status+'). Cuba lagi.');
   return d;
 }
 function errMy(e){const c=(e&&e.code)||'';return({
