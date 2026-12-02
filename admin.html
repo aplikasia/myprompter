@@ -94,6 +94,20 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .tkv textarea:focus{outline:none;border-color:var(--pri)}
 .tag.open{background:rgba(74,222,128,.15);color:var(--ok)}.tag.closed{background:rgba(255,255,255,.08);color:var(--mut)}
 .bk{display:none}
+.ulist{margin-top:12px;display:flex;flex-direction:column}
+.urow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:12px 4px;border-top:1px solid var(--ln);background:none;color:inherit;font:inherit;cursor:pointer}
+.urow:first-child{border-top:0}.urow:hover{background:rgba(255,255,255,.03)}
+.urow .av{width:38px;height:38px;border-radius:50%;background:var(--s3);display:grid;place-items:center;font-weight:800;flex:none}
+.urow .nm{flex:1;min-width:0}.urow .nm b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.urow .nm small{display:block;color:var(--mut);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.urow .st{text-align:right;flex:none}.urow .st small{display:block;color:var(--mut);font-size:12px;margin-top:3px}
+.tag.prem{background:rgba(246,200,95,.16);color:var(--gold)}.tag.trial{background:rgba(53,102,230,.22);color:#a9c1ff}.tag.basic{background:rgba(255,255,255,.08);color:var(--mut)}.tag.exp{background:rgba(255,143,143,.12);color:var(--bad)}
+.uhd{display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:space-between}
+.ovl{position:fixed;inset:0;z-index:50;background:rgba(2,8,24,.72);display:flex;align-items:flex-start;justify-content:center;overflow-y:auto;padding:24px 14px}
+.ovl .card{max-width:640px;width:100%;margin-top:0;background:var(--s1);box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.kv{display:grid;grid-template-columns:150px 1fr;gap:8px 14px;font-size:14.5px;margin-top:10px}.kv dt{color:var(--mut);font-weight:600;font-size:13px}.kv dd{margin:0;word-break:break-word}
+@media(max-width:520px){.kv{grid-template-columns:1fr}.kv dd{margin-bottom:6px}}
+.sub{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);margin:20px 0 4px}
+.more{margin-top:10px}
 @media(max-width:760px){.tkw{grid-template-columns:1fr}.tkw.sel .tkl{display:none}.tkw:not(.sel) .tkv{display:none}.bk{display:inline-flex}}
 @media(max-width:700px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.two{grid-template-columns:1fr}
   .stack thead{display:none}.stack tr{display:grid;padding:10px 0;border-bottom:1px solid var(--ln)}.stack td{display:flow-root;border:0;padding:3px 0;padding-left:7.5em;text-align:left}
@@ -122,6 +136,14 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
       <div class="stat"><small>Kutipan 30 hari</small><b class="g" id="stRev">–</b></div>
       <div class="stat"><small>Jumlah pengguna</small><b id="stUsr">–</b></div>
       <div class="stat"><small>Dalam percubaan</small><b id="stTr">–</b></div>
+    </div>
+
+    <div class="card" id="uCard">
+      <div class="uhd"><h2 style="margin:0">Pengguna &amp; langganan <span class="note" id="uCnt" style="font-weight:600"></span></h2>
+        <div class="seg" id="uF"><button data-f="all" class="on">Semua</button><button data-f="prem">Premium</button><button data-f="trial">Percubaan</button><button data-f="basic">Asas</button></div></div>
+      <input class="inp" id="uQ" type="search" placeholder="Cari nama, e-mel atau telefon" aria-label="Cari pengguna" style="margin-top:12px">
+      <div class="ulist" id="uL"><div class="empty">Memuatkan…</div></div>
+      <button class="btn o more hide" id="uMore">Tunjuk lagi</button>
     </div>
 
     <div class="card" id="tkCard">
@@ -191,6 +213,7 @@ td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
     </div>
   </section>
 </div>
+<div class="ovl hide" id="uOvl" role="dialog" aria-modal="true" aria-labelledby="uTitle"><div class="card" id="uBox"></div></div>
 
 <script>
 {
@@ -242,7 +265,7 @@ async function load(){
   tkWatch();
   const now=firebase.firestore.Timestamp.now();
   FB.db.collection('users').where('premiumUntil','>',now).get().then(s=>$('stAct').textContent=s.size).catch(()=>$('stAct').textContent='–');
-  FB.db.collection('users').get().then(s=>$('stUsr').textContent=s.size).catch(()=>{});
+  uLoad();
   FB.db.collection('users').where('trialStart','>',firebase.firestore.Timestamp.fromMillis(Date.now()-(+P.trialDays||0)*86400000)).get().then(s=>$('stTr').textContent=s.size).catch(()=>$('stTr').textContent='–');
   const ps=await FB.db.collection('payments').orderBy('createdAt','desc').limit(100).get().catch(()=>null);
   if(!ps){$('tb').innerHTML='<tr><td colspan="5" class="empty">Rekod bayaran tidak dapat dibaca.</td></tr>';return}
@@ -278,6 +301,78 @@ $('gGo').onclick=async()=>{
     msg('gMsg',`Premium diberi kepada ${u.name||e} sehingga ${until.toDate().toLocaleDateString('ms-MY',{day:'numeric',month:'long',year:'numeric'})}.`,true);load();
   }catch(x){msg('gMsg','Tidak berjaya: '+x.message)}finally{$('gGo').disabled=false}
 };
+
+/* ---------- Pengguna & langganan ---------- */
+let U=[],uF='all',uN=50,uCur=null,uKeep=null,uPayH='';
+const tsMs=t=>t&&t.toMillis?t.toMillis():(typeof t==='number'?t:0);
+const dt=(ms,withTime)=>ms?new Date(ms).toLocaleString('ms-MY',withTime?{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'}:{day:'numeric',month:'short',year:'numeric'}):'–';
+function uStat(u){
+  const now=Date.now(),pu=tsMs(u.premiumUntil),ts=tsMs(u.trialStart),te=ts?ts+(+P.trialDays||0)*86400000:0;
+  if(pu>now)return{k:'prem',t:'Premium',d:'hingga '+dt(pu),left:Math.ceil((pu-now)/86400000)};
+  if(ts&&te>now)return{k:'trial',t:'Percubaan',d:Math.ceil((te-now)/86400000)+' hari lagi'};
+  if(pu)return{k:'exp',t:'Tamat',d:'Premium tamat '+dt(pu)};
+  if(ts)return{k:'basic',t:'Asas',d:'percubaan tamat '+dt(te)};
+  return{k:'basic',t:'Asas',d:'belum cuba Premium'};
+}
+const planLbl=p=>({monthly:'Bulanan',yearly:'Tahunan',manual:'Manual (admin)'}[p]||p||'–');
+async function uLoad(){
+  try{const s=await FB.db.collection('users').get();U=s.docs.map(d=>Object.assign({uid:d.id},d.data()));
+    U.sort((a,b)=>tsMs(b.createdAt)-tsMs(a.createdAt));$('stUsr').textContent=U.length;uList();
+    if(uCur){const x=U.find(u=>u.uid===uCur);if(x)uOpen(uCur,true)}}
+  catch(e){$('uL').innerHTML='<div class="empty">Senarai pengguna tidak dapat dibaca: '+esc(e.message)+'</div>'}
+}
+function uList(){
+  const q=$('uQ').value.trim().toLowerCase();
+  const L=U.filter(u=>{const k=uStat(u).k;if(uF==='prem'&&k!=='prem')return false;if(uF==='trial'&&k!=='trial')return false;if(uF==='basic'&&!(k==='basic'||k==='exp'))return false;
+    return !q||[u.name,u.email,u.phone].some(v=>String(v||'').toLowerCase().includes(q))});
+  $('uCnt').textContent='· '+L.length+(L.length!==U.length?' daripada '+U.length:'');
+  $('uL').innerHTML=L.length?L.slice(0,uN).map(u=>{const st=uStat(u),nm=u.name||'(tiada nama)';
+    return `<button class="urow" data-u="${esc(u.uid)}"><span class="av" aria-hidden="true">${esc(nm.trim().charAt(0).toUpperCase()||'?')}</span><span class="nm"><b>${esc(nm)}</b><small>${esc(u.email||'')}${u.phone?' · '+esc(u.phone):''}</small></span><span class="st"><span class="tag ${st.k}">${st.t}</span><small>${esc(st.d)}</small></span></button>`}).join(''):'<div class="empty">Tiada pengguna sepadan.</div>';
+  $('uMore').classList.toggle('hide',L.length<=uN);
+  $('uL').querySelectorAll('.urow').forEach(b=>b.onclick=()=>uOpen(b.dataset.u));
+}
+$('uQ').oninput=()=>{uN=50;uList()};
+$('uMore').onclick=()=>{uN+=50;uList()};
+$('uF').querySelectorAll('button').forEach(b=>b.onclick=()=>{uF=b.dataset.f;$('uF').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===b));uN=50;uList()});
+async function uOpen(uid,keep){
+  const u=U.find(x=>x.uid===uid);if(!u)return;uCur=uid;const st=uStat(u),ts=tsMs(u.trialStart);
+  const box=$('uBox');
+  box.innerHTML=`<div class="uhd"><h2 id="uTitle" style="margin:0">${esc(u.name||'(tiada nama)')}</h2><button class="btn o" id="uX" style="width:auto;height:40px;padding:0 16px">Tutup</button></div>
+    <div style="margin-top:6px"><span class="tag ${st.k}">${st.t}</span> <span class="note">${esc(st.d)}</span></div>
+    <div class="sub">Profil</div>
+    <dl class="kv"><dt>Nama</dt><dd>${esc(u.name||'–')}</dd><dt>E-mel</dt><dd>${esc(u.email||'–')}</dd><dt>Telefon</dt><dd>${u.phone?`<a href="https://wa.me/${esc(String(u.phone).replace(/\D/g,'').replace(/^0/,'60'))}" target="_blank" rel="noopener" style="color:var(--gold)">${esc(u.phone)}</a>`:'–'}</dd>
+      <dt>Tarikh daftar</dt><dd>${dt(tsMs(u.createdAt),true)}</dd><dt>Terma dipersetujui</dt><dd>${u.termsVersion?'Versi '+esc(u.termsVersion)+' · '+dt(tsMs(u.termsAcceptedAt),true):'–'}</dd><dt>ID pengguna</dt><dd style="font-family:ui-monospace,monospace;font-size:12.5px">${esc(u.uid)}</dd></dl>
+    <div class="sub">Langganan</div>
+    <dl class="kv"><dt>Status</dt><dd>${st.t}</dd><dt>Pelan terakhir</dt><dd>${esc(planLbl(u.plan))}</dd><dt>Premium hingga</dt><dd>${dt(tsMs(u.premiumUntil),true)}</dd>
+      <dt>Percubaan</dt><dd>${ts?'Mula '+dt(ts)+' · tamat '+dt(ts+(+P.trialDays||0)*86400000):'Belum digunakan'}</dd>${u.grantedBy?`<dt>Diberi oleh</dt><dd>${esc(u.grantedBy)}</dd>`:''}</dl>
+    ${P.premiumEnabled?'':'<p class="note">Premium tidak diwajibkan sekarang, jadi semua pengguna dapat ciri penuh.</p>'}
+    <div class="sub">Urus langganan</div>
+    <div class="two"><div class="f"><label for="uD">Tambah hari Premium</label><input class="inp" id="uD" type="number" min="1" step="1" value="30" inputmode="numeric"></div><div class="f" style="align-self:end"><button class="btn g" id="uAdd">Tambah Premium</button></div></div>
+    <div class="brow" style="margin-top:10px">${tsMs(u.premiumUntil)>Date.now()?'<button class="btn o" id="uEnd">Tamatkan Premium sekarang</button>':''}${ts?'<button class="btn o" id="uTr">Benarkan percubaan semula</button>':''}</div>
+    <p class="msg" id="uMsg"></p>
+    <div class="sub">Sejarah bayaran</div><div id="uPay">${keep&&uPayH?uPayH:'<div class="empty">Memuatkan…</div>'}</div>`;
+  if(keep&&uKeep){msg('uMsg',uKeep[0],uKeep[1]);uKeep=null}
+  $('uOvl').classList.remove('hide');document.body.style.overflow='hidden';
+  $('uX').onclick=uClose;
+  $('uAdd').onclick=async()=>{const d=Math.round(+$('uD').value);if(!(d>=1))return msg('uMsg','Masukkan bilangan hari.');
+    const prev=tsMs(u.premiumUntil),until=firebase.firestore.Timestamp.fromMillis(Math.max(Date.now(),prev)+d*86400000);
+    $('uAdd').disabled=true;try{await FB.db.doc('users/'+u.uid).set({premiumUntil:until,plan:'manual',grantedBy:FB.auth.currentUser.email},{merge:true});uKeep=['Premium ditambah sehingga '+dt(until.toMillis())+'.',true];await uLoad()}
+    catch(e){msg('uMsg','Tidak berjaya: '+e.message)}finally{const b=$('uAdd');if(b)b.disabled=false}};
+  if($('uEnd'))$('uEnd').onclick=async()=>{if(!confirm('Tamatkan Premium '+(u.name||u.email)+' sekarang?'))return;
+    try{await FB.db.doc('users/'+u.uid).set({premiumUntil:firebase.firestore.Timestamp.now(),grantedBy:FB.auth.currentUser.email},{merge:true});uKeep=['Premium ditamatkan.',true];await uLoad()}catch(e){msg('uMsg','Tidak berjaya: '+e.message)}};
+  if($('uTr'))$('uTr').onclick=async()=>{if(!confirm('Benarkan '+(u.name||u.email)+' memulakan percubaan percuma sekali lagi?'))return;
+    try{await FB.db.doc('users/'+u.uid).update({trialStart:firebase.firestore.FieldValue.delete()});uKeep=['Percubaan boleh dimulakan semula oleh pengguna.',true];await uLoad()}catch(e){msg('uMsg','Tidak berjaya: '+e.message)}};
+  if(keep)return;
+  try{const s=await FB.db.collection('payments').where('uid','==',u.uid).get();
+    const L=s.docs.map(x=>x.data()).sort((a,b)=>tsMs(b.createdAt)-tsMs(a.createdAt));
+    const lbl={paid:'Berjaya',pending:'Menunggu',failed:'Gagal',error:'Ralat',manual:'Manual'};
+    const paid=L.filter(p=>p.status==='paid').reduce((a,p)=>a+(Number(p.amount)||0),0);
+    uPayH=L.length?`<p class="note" style="margin:0 0 6px">${L.length} rekod · jumlah dibayar ${rm(paid)}</p><div style="overflow-x:auto"><table><thead><tr><th>Tarikh</th><th>Pelan</th><th class="n">Amaun</th><th>Status</th></tr></thead><tbody>${L.map(p=>`<tr><td>${dt(tsMs(p.createdAt),true)}</td><td>${esc(planLbl(p.plan))} · ${esc(p.days)} hari</td><td class="n">${rm(p.amount)}</td><td><span class="tag ${esc(p.status)}">${esc(lbl[p.status]||p.status)}</span></td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Tiada rekod bayaran.</div>';$('uPay').innerHTML=uPayH;
+  }catch(e){uPayH='<div class="empty">Rekod bayaran tidak dapat dibaca.</div>';$('uPay').innerHTML=uPayH}
+}
+function uClose(){$('uOvl').classList.add('hide');document.body.style.overflow='';uCur=null}
+$('uOvl').onclick=e=>{if(e.target===$('uOvl'))uClose()};
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('uOvl').classList.contains('hide'))uClose()});
 /* ---------- Terma dan Syarat ---------- */
 function mdLite(src){
   const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
